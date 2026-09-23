@@ -4,6 +4,13 @@
   "installCommand": "npm install",
   "framework": "nextjs",
   "regions": ["iad1"],
+  "redirects": [
+    {
+      "source": "/uber",
+      "destination": "https://app.notion.com/p/ptumbucon/Uber-Care-Manual-223f5fe05ef247439fc560de6b84fc7b",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/toph",
