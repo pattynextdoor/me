@@ -60,13 +60,21 @@
 }
 
 .pointer-dot {
-  width: 6px;
-  height: 6px;
-  background: var(--color-primary);
-  transition: opacity .15s, scale .15s;
+  transition: opacity .15s;
 }
 
-.pointer-dot.pressed { scale: .6667; }
+/* Scale the ink without scaling the pointer's viewport translation. */
+.pointer-dot::before {
+  content: "";
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: inherit;
+  background: var(--color-primary);
+  transition: scale .15s;
+}
+
+.pointer-dot.pressed::before { scale: .6667; }
 
 .pointer-ring {
   width: 32px;
