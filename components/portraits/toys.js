@@ -28,6 +28,46 @@ function ring(parent, color, r, thickness, z = 0) {
   return mesh(parent, new T.TorusGeometry(r, thickness, 8, 64), color, 0, 0, z);
 }
 
+// A raised anatomical plate on the reader's cover, a nod to Blood.
+function heartPlate(cover) {
+  const heart = group(cover, .02, .14, .066);
+  const ruby = new T.MeshPhongMaterial({ color: 0xba122f, specular: 0x975055, shininess: 52 });
+  const artery = new T.MeshPhongMaterial({ color: 0xe23b44, shininess: 28 });
+  const vein = new T.MeshPhongMaterial({ color: 0x69243e });
+  const ivory = new T.MeshPhongMaterial({ color: 0xffb292 });
+
+  // Taper the apex and keep the vessels on the same curved surface.
+  function surface(x, y, z) {
+    return new T.Vector3(.71 * x * (1 + .35 * y) - .31 * y, .78 * y - .13, .43 * z + .12);
+  }
+  const body = new T.SphereGeometry(1, 32, 24);
+  const positions = body.attributes.position;
+  for (let i = 0; i < positions.count; i++) {
+    const p = surface(positions.getX(i), positions.getY(i), positions.getZ(i));
+    positions.setXYZ(i, p.x, p.y, p.z);
+  }
+  body.computeVertexNormals();
+  mesh(heart, body, ruby, 0, 0, 0);
+
+  function vessel(color, radius, points) {
+    const curve = new T.CatmullRomCurve3(points);
+    mesh(heart, new T.TubeGeometry(curve, 16, radius, 8), color, 0, 0, 0);
+  }
+  const v = (x, y, z) => new T.Vector3(x, y, z);
+  vessel(vein, .13, [v(-.55, .2, .14), v(-.66, .57, .16), v(-.68, .92, .22)]);
+  vessel(artery, .152, [v(-.36, .36, .24), v(-.27, .82, .23), v(.13, .84, .19), v(.28, .36, .11)]);
+  for (const x of [-.23, -.04, .15]) {
+    vessel(artery, .061, [v(x, .8, .22), v(x * 1.34, 1.13, .26)]);
+  }
+  vessel(vein, .107, [v(-.26, .27, .4), v(.1, .54, .43), v(.56, .64, .36)]);
+
+  const point = (x, y) => surface(x, y, Math.sqrt(1 - x*x - y*y));
+  vessel(ivory, .036, [point(-.18, .76), point(.03, .44), point(.03, .1), point(.16, -.3), point(.12, -.84)]);
+  vessel(ivory, .023, [point(.03, .1), point(.38, .18), point(.68, .36)]);
+  vessel(ivory, .02, [point(.16, -.3), point(-.21, -.34), point(-.49, -.57)]);
+  return heart;
+}
+
 // Microtome's Chapters view, with sheets on registration pins.
 function microtome(root) {
   const red = 0xd52f41;
@@ -40,19 +80,22 @@ function microtome(root) {
     block(page, i === 4 ? red : 0xba2336, .26, .39, .06, 1.145, -.96 + i * .47, .009, .026);
   }
   const cover = pages[4];
-  block(cover, red, 1.71, .81, .024, 0, .68, .054);
+  const heart = heartPlate(cover);
+  block(cover, red, .5, .45, .024, -.69, -1.07, .054);
   for (const side of [-1, 1]) {
-    block(cover, paper, .084, .46, .02, side * .125, .68, .08).rotation.z = -.17;
-    block(cover, paper, .52, .077, .02, 0, .68 + side * .095, .08);
+    block(cover, paper, .045, .32, .02, -.69 + side * .075, -1.07, .08).rotation.z = -.17;
+    block(cover, paper, .33, .043, .02, -.69, -1.07 + side * .062, .08);
     disc(cover, ink, .13, .11, side * .78, 1.29, .083);
     disc(cover, brass, .075, .15, side * .78, 1.29, .104);
   }
-  for (const [i, w] of [1.44, 1.71, 1.23, 1.57, .84].entries()) {
-    block(cover, i === 0 ? ink : 0x988979, w, i === 0 ? .115 : .055, .015, w/2 - .85, -.03 - i*.2, .056);
+  for (const [i, w] of [1.24, .91, 1.06].entries()) {
+    block(cover, i === 0 ? ink : 0x988979, w, i === 0 ? .09 : .055, .015, w/2 - .3, -.92 - i*.15, .056);
   }
-  block(cover, red, .38, .08, .014, -.66, -1.16, .056);
   return (t) => {
-    root.rotation.set(-.52 - .28*t, -.42, -.24 + .08*t);
+    const beat = Math.sin(Math.PI * t);
+    heart.scale.setScalar(1 + .16 * beat ** 8);
+    heart.position.z = .066 + .25 * beat ** 4;
+    root.rotation.set(-.52 - .12*t, -.42, -.24 + .08*t);
     root.position.y = -.32*t;
     pages.forEach((page, i) => {
       const a = i * t;
