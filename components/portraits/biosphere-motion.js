@@ -145,61 +145,60 @@ function optical(mat, water) {
   return material;
 }
 
-// The spill clears the rim, hangs for half a beat, then snaps back inside.
+// The crest keeps falling as the sheet starts to pull back over the rim.
 function spill(tank, water) {
-  const reach = { value: 0 };
+  const phase = { value: 0 };
   const glass = new T.ShaderMaterial({
-    uniforms: { reach },
+    uniforms: { phase },
     transparent: true,
     depthWrite: false,
     vertexShader: `
-      uniform float reach;
-      varying vec3 n;
+      uniform float phase;
+      varying vec3 viewPos;
+      varying float fold;
       void main() {
-        // Bend a single closed surface along a pour. The root stays underwater
-        // while the far end curls down and fattens as the flow stalls.
-        float u = .5 + .5 * position.y;
-        float t = u * reach;
-        vec2 centre = vec2(1.48 + 1.38*t, 1.2 + 3.15*t - 2.86*t*t);
-        vec2 tangent = vec2(1.38, 3.15 - 5.72*t);
-        vec2 across = normalize(vec2(tangent.y, -tangent.x));
-        float width = smoothstep(0., .28, reach) *
-          (.098 + .15*exp(-10.*u) + .17*smoothstep(.62, 1., u));
-        float spread = .33 - .15*t;
-        vec3 p = vec3(centre + across*position.x*width, position.z*spread);
-        vec3 radial = vec3(across*position.x/width, position.z/spread);
-        vec2 end = 2.*position.y*normalize(tangent)/(reach*length(tangent));
-        n = normalMatrix * normalize(radial + vec3(end, 0.));
-        gl_Position = projectionMatrix*modelViewMatrix*vec4(p,1.);
+        // Fan out from a broad submerged base. Adjacent folds travel different
+        // distances so the leading edge thins and breaks into uneven scallops.
+        float reach = sin(3.141593*phase);
+        float u = .5 + .5*position.y;
+        float v = position.z;
+        float t = u*reach;
+        fold = sin(7.*v + 3.*u - 5.*phase) + .45*sin(12.*v - 8.*phase);
+        float run = t*(1. + .075*fold + .08*v);
+        float crest = run*(2.66 - 2.38*run - .67*phase);
+        float thickness = (.35 - .31*u)*reach;
+        vec3 p = vec3(1.27 + 1.45*run,
+                      1.19 + crest - thickness*position.x + .046*t*fold,
+                      v*(.59 - .17*t)*reach);
+        viewPos = (modelViewMatrix*vec4(p,1.)).xyz;
+        gl_Position = projectionMatrix*vec4(viewPos,1.);
       }`,
     fragmentShader: `
-      varying vec3 n;
+      varying vec3 viewPos;
+      varying float fold;
       void main() {
-        vec3 N = normalize(n);
+        vec3 N = normalize(cross(dFdx(viewPos),dFdy(viewPos)));
         float edge = pow(1.-clamp(N.z,0.,1.), 2.);
-        vec3 blue = mix(vec3(.04,.27,.64),vec3(.32,.81,1.),.5+.5*N.y);
-        float glint = smoothstep(.78,.97,N.y+.55*N.z-.16*N.x);
-        gl_FragColor = vec4(mix(blue,vec3(.87,1.,1.),max(edge,glint)),.76+.24*glint);
+        float gleam = smoothstep(.5,.93,N.y+.22*fold);
+        vec3 blue = mix(vec3(.04,.29,.63),vec3(.52,.87,1.),.32+.22*fold+.45*gleam);
+        gl_FragColor = vec4(mix(blue,vec3(.87,1.,1.),edge),.5+.28*edge+.16*gleam);
         #include <colorspace_fragment>
       }`,
   });
-  const stream = new T.Mesh(new T.SphereGeometry(1, 24, 48), glass);
+  const stream = new T.Mesh(new T.SphereGeometry(1, 64, 48), glass);
   stream.renderOrder = 5;
   stream.visible = false;
   tank.add(stream);
   let start = -Infinity;
   return (time, roll, tilt) => {
-    if (time - start >= 1.45) {
+    if (time - start >= 0.94) {
       // Test the unconstrained slope before the waterline is capped at the lip.
       if (Math.hypot(roll, tilt) * water.radius.value < .126) return;
       start = time;
       stream.rotation.y = Math.atan2(tilt, roll);
     }
-    const age = time - start;
-    const out = Math.min(age / .37, 1);
-    const back = T.MathUtils.clamp((age - .82) / .26, 0, 1);
-    reach.value = 1 - (1 - out) ** 2 - back ** 2;
-    stream.visible = reach.value > 0;
+    phase.value = Math.min((time - start) / 0.83, 1);
+    stream.visible = phase.value > 0 && phase.value < 1;
   };
 }
 
