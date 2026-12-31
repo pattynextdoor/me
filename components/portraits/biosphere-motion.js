@@ -3,25 +3,65 @@ import * as T from "three";
 // Transparent layers are drawn from the water's far wall out to the glass envelope.
 const vertexShader = `varying vec3 n,p;
 void main(){p=position;n=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
+
+// Crossing swells, pinned to the glass. Bubble releases send a shorter wave
+// across the surface from the central bubble stream.
+const waterVertex = `
+  uniform float time, burst, radius, lipHeight;
+  varying vec3 n,p;
+  void main() {
+    p = position;
+    vec2 q = p.xz;
+    float bank = smoothstep(.72, 1., length(q) / radius);
+    vec3 phase = vec3(
+      dot(q, vec2(3.4, 4.2)) - 2.15*time,
+      dot(q, vec2(-4.8, 2.5)) - 1.57*time,
+      dot(q, vec2(2., 9.)) + 2.65*time
+    );
+    vec2 source = q - vec2(-.03, 1.);
+    float distanceToBurst = length(source);
+    float ring = 14.*distanceToBurst - 9.*burst;
+    float wake = smoothstep(0., .38, burst) * (1. - smoothstep(1., 2.4, burst))
+               * (1. - smoothstep(1.9*burst, 1.9*burst+.35, distanceToBurst));
+    vec3 amplitude = vec3(.022, .014, .008);
+    float height = dot(amplitude, sin(phase)) + .027*wake*sin(ring);
+    p.y += mix(height, lipHeight, bank);
+    vec3 slope = amplitude * cos(phase);
+    vec2 gradient = vec2(dot(slope, vec3(3.4,-4.8,2.)), dot(slope, vec3(4.2,2.5,9.)));
+    gradient += .378*wake*cos(ring)*source/max(.001, distanceToBurst);
+    gradient *= 1.-bank;
+    n = normalMatrix * vec3(-gradient.x, 1., -gradient.y);
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.);
+  }`;
+
+const caustics = `
+  float caustics(vec2 q) {
+    vec2 flow = q + .18*sin(q.yx*3. + vec2(.9,-.72)*time);
+    float crossing = sin(6.*flow.x + time) + sin(5.*flow.y - 1.3*time);
+    return 1. - smoothstep(.06, .44, abs(crossing));
+  }`;
+
 const surfaces = {
   Lagoon: `
     float depth=smoothstep(-1.2,1.42,p.y);
     vec3 water=mix(vec3(.009,.016,.054),vec3(.037,.134,.315),depth);
-    float ray=sin(11.*p.x-4.*p.y+.28*sin(time*.54+p.z));
-    water+=vec3(.03,.046,.051)*smoothstep(.7,1.,ray)*depth;
+    float ray=sin(6.*p.x-2.*p.y+.82*sin(1.3*time+p.z)+time*.7);
+    water+=vec3(.026,.065,.091)*smoothstep(.44,1.,ray)*depth;
+    water+=vec3(.025,.07,.085)*caustics(p.xy)*depth;
     gl_FragColor=vec4(water,1.);`,
   "Water surface": `
-    float r=length(p.xz);
-    float ripple=sin(32.*r+.81*sin(4.*p.x+time*.65)-time*1.1);
-    float reflection=smoothstep(.87,.98,ripple)*smoothstep(.4,1.6,r)*.29;
-    gl_FragColor=vec4(vec3(.22,.51,.98)+reflection,.28+reflection*.68);`,
+    vec3 sky = reflect(vec3(0.,0.,-1.),N);
+    float glint = smoothstep(.74,.96,sky.y-.35*sky.x);
+    float shimmer = smoothstep(.29,.47,sky.y);
+    vec3 water = mix(vec3(.055,.26,.59),vec3(.19,.65,.92),shimmer);
+    gl_FragColor = vec4(mix(water,vec3(.84,1.,1.),glint),.36+.1*shimmer+.48*glint);`,
   Meniscus: `gl_FragColor=vec4(vec3(.51,.82,1.),.92);`,
   "Crystal glass": `
     float edge=1.-max(0.,N.z);
     float rim=smoothstep(.57,.95,edge);
     vec3 tint=mix(vec3(.046,.22,.65),vec3(.37,.69,1.),smoothstep(.08,.29,N.z));
     float a=.04+.22*edge+.54*rim;
-    float wet=1.-smoothstep(1.29,1.32,p.y);
+    float wet=1.-smoothstep(1.29,1.32,dot(p,waterUp));
     tint=mix(vec3(.26,.74,.84),tint,wet);
     float arc=smoothstep(.805,.824,edge)*(1.-smoothstep(.861,.884,edge));
     float edgeLight=arc*smoothstep(-.52,.78,N.y-N.x*.61);
@@ -46,7 +86,8 @@ const surfaces = {
     vec3 cell=fract(floor(p*65.)*vec3(.1031,.103,.0973));
     cell+=dot(cell,cell.yxz+33.33);
     float k=fract((cell.x+cell.y)*cell.z);
-    gl_FragColor=vec4(c*(.78+.29*k-.36*step(.94,k)),1.);`,
+    float light = .78+.29*k-.36*step(.94,k)+.18*t*caustics(p.xz);
+    gl_FragColor=vec4(c*light,1.);`,
   Coral: `
     float key=abs(dot(N,normalize(vec3(-.43,.79,.44))));
     float light=.8+.39*key+.20*smoothstep(.77,.93,key);
@@ -58,8 +99,9 @@ const surfaces = {
     float shade=mix(.58,1.19,smoothstep(-1.31,.85,localY));
     gl_FragColor=vec4(vColor*light*shade,1.);`,
 };
-function optical(mat, clock) {
+function optical(mat, water) {
   const name = mat.name;
+  const surface = name === "Water surface";
   const soft = name === "Coral" || name === "Leather";
   const organic = name === "Colony" || soft,
     opaque = name === "Lagoon" || name === "Sand" || organic;
@@ -84,13 +126,17 @@ function optical(mat, clock) {
         #endif
       #endif
       gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`
-      : vertexShader,
-    uniforms: { time: clock },
+      : surface
+        ? waterVertex
+        : vertexShader,
+    uniforms: water,
     vertexColors: organic,
-    side: organic ? T.DoubleSide : name === "Lagoon" ? T.BackSide : T.FrontSide,
+    side: organic || surface ? T.DoubleSide : name === "Lagoon" ? T.BackSide : T.FrontSide,
     transparent: !opaque,
     depthWrite: opaque,
     fragmentShader: `varying vec3 n,p;uniform float time;${organic ? "varying vec3 vColor; varying float localY;" : ""}
+    ${name === "Sand" || name === "Lagoon" ? caustics : ""}
+    ${name === "Crystal glass" ? "uniform vec3 waterUp;" : ""}
     void main(){vec3 N=normalize(n);${surfaces[soft ? "Coral" : name]}
     #include <colorspace_fragment>
     }`,
@@ -98,9 +144,49 @@ function optical(mat, clock) {
   mat.dispose();
   return material;
 }
+// Rotate the liquid about the sphere's centre, not the centre of the disc.
+// A damped spring keeps a short memory of the bowl's actual angular motion.
+function slosh(world, liquid, up) {
+  let previousTime = 0;
+  let pitch = 0, yaw = 0;
+  let roll = 0, tilt = 0, rollSpeed = 0, tiltSpeed = 0;
+  return (elapsed) => {
+    const dt = elapsed - previousTime;
+    if (!dt) return;
+    previousTime = elapsed;
+    const rotation = world.parent.rotation;
+    rollSpeed -= 3.4 * (rotation.y - yaw);
+    tiltSpeed -= 3.8 * (rotation.x - pitch);
+    pitch = rotation.x;
+    yaw = rotation.y;
+    // Small steps keep the same rebound at low frame rates.
+    const steps = Math.ceil(dt * 90);
+    const h = dt / steps;
+    for (let i = 0; i < steps; i++) {
+      rollSpeed -= (95 * roll + 5.6 * rollSpeed) * h;
+      tiltSpeed -= (95 * (tilt + 0.32 * pitch) + 5.6 * tiltSpeed) * h;
+      roll += rollSpeed * h;
+      tilt += tiltSpeed * h;
+    }
+    // The waterline has just 0.126 units of clearance below the glass lip.
+    const scale = 0.06 / Math.hypot(0.06, roll, tilt);
+    liquid.rotation.set(tilt * scale, 0, roll * scale);
+    up.set(0, 1, 0).applyQuaternion(liquid.quaternion);
+  };
+}
+
 export function bind(world) {
-  const clock = { value: 0 },
-    paint = new Map(),
+  const up = new T.Vector3(0, 1, 0);
+  const water = {
+    time: { value: 0 },
+    burst: { value: 0 },
+    radius: { value: 0 },
+    lipHeight: { value: 0 },
+    waterUp: { value: up },
+  };
+  const liquid = new T.Group();
+  const moveWater = slosh(world, liquid, up);
+  const paint = new Map(),
     grass = [],
     bubbles = [];
   world.traverse((m) => {
@@ -108,12 +194,27 @@ export function bind(world) {
     if (!m.isMesh) return;
     const name = m.material.name;
     if (name in surfaces || name === "Leather") {
-      if (!paint.has(name)) paint.set(name, optical(m.material, clock));
+      if (!paint.has(name)) paint.set(name, optical(m.material, water));
       m.material = paint.get(name);
       m.renderOrder = ["Air", "Water surface", "Meniscus", "Crystal glass"].indexOf(name) + 1;
     }
     if (name === "Air") bubbles.push({ m, x: m.position.x, y: m.position.y, r: m.scale.x });
   });
+  const tank = world.getObjectByName("Glass");
+  const surface = tank.getObjectByName("Surface");
+  const { min, max } = surface.geometry.boundingBox;
+  const line = tank.children.find(
+    (m) => m.material.name === "Meniscus" && Math.abs(m.position.y - max.y) < 0.001,
+  );
+  // The exported disc is a triangle fan. Subdivide it once for vertex waves.
+  water.radius.value = max.x;
+  water.lipHeight.value = max.y - min.y;
+  surface.geometry.dispose();
+  surface.geometry = new T.RingGeometry(0, max.x, 96, 32)
+    .rotateX(-Math.PI / 2)
+    .translate(0, min.y, 0);
+  tank.add(liquid);
+  liquid.add(surface, tank.getObjectByName("Water"), line);
   let start = -3,
     offset = 0;
   // Keep the extra distance travelled after the burst has subsided.
@@ -126,7 +227,9 @@ export function bind(world) {
     const age = elapsed - start;
     const current = age < 2.4 ? Math.sin((age / 2.4) * Math.PI) : 0;
     const distance = offset + advance(age);
-    clock.value = elapsed;
+    moveWater(elapsed);
+    water.time.value = elapsed;
+    water.burst.value = Math.min(age, 2.4);
     world.rotation.set(
       0.232 + 0.035 * Math.sin(elapsed * 0.47),
       0.215 * Math.sin(elapsed * 0.33),
@@ -142,7 +245,8 @@ export function bind(world) {
       const { m, x, y, r } = bubbles[i];
       const v = (y + 0.94 + elapsed * (0.21 + 0.042 * (i % 5)) + distance) % 2.209;
       m.position.x = x + (0.043 + 0.076 * current) * Math.sin(v * 5 + i);
-      m.position.y = v - 0.94;
+      const wave = -(up.x * m.position.x + up.z * m.position.z) / up.y;
+      m.position.y = v - 0.94 + wave * (v / 2.209);
       m.scale.setScalar((r + 0.072 * current) * Math.min(1, v * 5, (2.209 - v) * 9));
     }
   }

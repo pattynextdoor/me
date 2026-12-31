@@ -75,20 +75,21 @@ export async function mount(canvas, model, buffer, motion, signal) {
   function release() {
     pitch = yaw = 0;
   }
-  if (tile) {
+  const stage = tile || button;
+  if (tile || bind === stockingfish) {
     const aim = (event) => {
       if (event.pointerType !== "mouse" || paused || reduced.matches) return;
-      const bounds = tile.getBoundingClientRect();
+      const bounds = stage.getBoundingClientRect();
       const radius = 0.38 * Math.min(bounds.width, bounds.height);
       yaw =
         0.24 * T.MathUtils.clamp((event.clientX - bounds.left - bounds.width / 2) / radius, -1, 1);
       pitch =
         0.13 * T.MathUtils.clamp((event.clientY - bounds.top - bounds.height / 2) / radius, -1, 1);
     };
-    tile.addEventListener("pointerenter", aim, { signal });
-    tile.addEventListener("pointermove", aim, { signal });
-    tile.addEventListener("pointerleave", release, { signal });
-    tile.addEventListener("pointercancel", release, { signal });
+    stage.addEventListener("pointerenter", aim, { signal });
+    stage.addEventListener("pointermove", aim, { signal });
+    stage.addEventListener("pointerleave", release, { signal });
+    stage.addEventListener("pointercancel", release, { signal });
     window.addEventListener("blur", release, { signal });
   }
   function interact() {
@@ -163,7 +164,6 @@ export async function mount(canvas, model, buffer, motion, signal) {
     sync();
   });
   visibility.observe(canvas);
-  const stage = tile || button;
   canvas.addEventListener(
     "webglcontextlost",
     () => {
