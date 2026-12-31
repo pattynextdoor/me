@@ -68,16 +68,43 @@ function heartPlate(cover) {
   return heart;
 }
 
-// Microtome's Chapters view, with sheets on registration pins.
+// A stained transverse section, set between the cover and the manuscript.
+function tissueSlide(page) {
+  const slice = group(page, .09, -.09, .048);
+  const tissue = new T.Shape();
+  tissue.moveTo(-.91, .04);
+  tissue.bezierCurveTo(-.9, 1.26, .62, 1.26, .87, .34);
+  tissue.bezierCurveTo(1.12, -.56, .48, -1.19, -.23, -.96);
+  tissue.bezierCurveTo(-.6, -.84, -.92, -.49, -.91, .04);
+  const left = new T.Path();
+  left.absellipse(.29, -.19, .34, .47, 0, tau, false, -.32);
+  const right = new T.Path();
+  right.moveTo(-.32, -.64);
+  right.bezierCurveTo(-.99, .04, -.48, .85, .29, .63);
+  right.bezierCurveTo(-.26, .44, -.33, -.13, -.32, -.64);
+  tissue.holes.push(left, right);
+  const section = mesh(slice, new T.ExtrudeGeometry(tissue, {
+    depth: .07, bevelSize: .025, bevelThickness: .02, bevelSegments: 2,
+  }), 0xda2740, 0, 0, .024);
+  for (const side of [-1, 1]) {
+    block(slice, 0x8e2030, .32, .06, .014, side * .79, side * 1.23, .009);
+  }
+  return section;
+}
+
 function microtome(root) {
   const red = 0xd52f41;
   const pages = [];
-  block(root, 0x791726, 2.44, 3.06, .19, 0, 0, -.39, .075);
+  const backing = block(root, 0x791726, 2.44, 3.06, .19, 0, 0, -.39, .075);
   for (let i = 0; i < 5; i++) {
     const page = group(root, 0, 0, -.24 + .115 * i);
     pages.push(page);
     block(page, i % 2 ? 0xe6d4b3 : paper, 2.27, 2.9, .091, 0, 0, 0, .042);
     block(page, i === 4 ? red : 0xba2336, .26, .39, .06, 1.145, -.96 + i * .47, .009, .026);
+  }
+  const section = tissueSlide(pages[2]);
+  for (const [i, w] of [1.63, 1.74, 1.49, 1.68, 1.04].entries()) {
+    block(pages[1], i ? ink : red, w, i ? .065 : .15, .014, w/2 - .88, -.05 - i*.24, .055);
   }
   const cover = pages[4];
   const heart = heartPlate(cover);
@@ -91,18 +118,28 @@ function microtome(root) {
   for (const [i, w] of [1.24, .91, 1.06].entries()) {
     block(cover, i === 0 ? ink : 0x988979, w, i === 0 ? .09 : .055, .015, w/2 - .3, -.92 - i*.15, .056);
   }
+  const iso = -Math.acos(1 / Math.sqrt(3));
   return (t) => {
+    // Tilt first, then separate the three layers along the cover normal.
+    const turn = T.MathUtils.smoothstep(t, 0, .82);
+    const lift = T.MathUtils.smoothstep(t, .16, 1);
+    root.rotation.set(
+      T.MathUtils.lerp(-.52, iso, turn),
+      -.42 * (1 - turn),
+      T.MathUtils.lerp(-.24, -Math.PI / 4, turn),
+    );
+    root.scale.setScalar(1 - .16 * lift);
+    root.position.y = .09 * lift;
+    backing.position.z = -.39 - 1.49 * lift;
+    pages[0].position.z = -.24 - 1.44 * lift;
+    pages[1].position.z = -.125 - 1.39 * lift;
+    pages[3].position.z = .105 + 1.39 * lift;
+    pages[4].position.z = .22 + 1.44 * lift;
+    section.visible = lift > 0;
+    section.scale.z = Math.min(1, lift * 8);
     const beat = Math.sin(Math.PI * t);
     heart.scale.setScalar(1 + .16 * beat ** 8);
     heart.position.z = .066 + .25 * beat ** 4;
-    root.rotation.set(-.52 - .12*t, -.42, -.24 + .08*t);
-    root.position.y = -.32*t;
-    pages.forEach((page, i) => {
-      const a = i * t;
-      page.position.z = -.24 + .115*i + .12*a;
-      page.position.x = .065*a;
-      page.rotation.z = .12*a;
-    });
   };
 }
 
