@@ -139,9 +139,9 @@ export default function About() {
         <h1 id="name">
           Patrick <b style={{ fontWeight: "inherit" }}>Tumbucon.</b>
         </h1>
-        <p className="intro">
-          I build things that are useful to me. I enjoy thematic flair, delightful QoL, and shifting
-          parts of a design in a bold direction.
+        <p className="intro text-balance">
+          Systems-minded engineer with an eye for design. I enjoy thematic flair, delightful QoL
+          moments, and knowing when to push an idea in a bold direction.
         </p>
         <div className="bio-copy">
           <p>
