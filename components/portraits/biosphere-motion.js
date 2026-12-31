@@ -147,69 +147,59 @@ function optical(mat, water) {
 
 // The spill clears the rim, hangs for half a beat, then snaps back inside.
 function spill(tank, water) {
-  const spray = new T.Group();
-  tank.add(spray);
-  spray.visible = false;
-  const sphere = new T.SphereGeometry(1, 20, 12);
+  const reach = { value: 0 };
   const glass = new T.ShaderMaterial({
+    uniforms: { reach },
     transparent: true,
     depthWrite: false,
-    vertexShader,
+    vertexShader: `
+      uniform float reach;
+      varying vec3 n;
+      void main() {
+        // Bend a single closed surface along a pour. The root stays underwater
+        // while the far end curls down and fattens as the flow stalls.
+        float u = .5 + .5 * position.y;
+        float t = u * reach;
+        vec2 centre = vec2(1.48 + 1.38*t, 1.2 + 3.15*t - 2.86*t*t);
+        vec2 tangent = vec2(1.38, 3.15 - 5.72*t);
+        vec2 across = normalize(vec2(tangent.y, -tangent.x));
+        float width = smoothstep(0., .28, reach) *
+          (.098 + .15*exp(-10.*u) + .17*smoothstep(.62, 1., u));
+        float spread = .33 - .15*t;
+        vec3 p = vec3(centre + across*position.x*width, position.z*spread);
+        vec3 radial = vec3(across*position.x/width, position.z/spread);
+        vec2 end = 2.*position.y*normalize(tangent)/(reach*length(tangent));
+        n = normalMatrix * normalize(radial + vec3(end, 0.));
+        gl_Position = projectionMatrix*modelViewMatrix*vec4(p,1.);
+      }`,
     fragmentShader: `
       varying vec3 n;
       void main() {
         vec3 N = normalize(n);
         float edge = pow(1.-clamp(N.z,0.,1.), 2.);
-        vec3 blue = mix(vec3(.026,.25,.68),vec3(.2,.79,1.),.5-.5*N.y);
-        float glint = smoothstep(.9,.95,dot(N,vec3(-.41,.58,.7)));
-        gl_FragColor = vec4(mix(blue,vec3(.9,1.,1.),max(edge,glint)),.84+.16*glint);
+        vec3 blue = mix(vec3(.04,.27,.64),vec3(.32,.81,1.),.5+.5*N.y);
+        float glint = smoothstep(.78,.97,N.y+.55*N.z-.16*N.x);
+        gl_FragColor = vec4(mix(blue,vec3(.87,1.,1.),max(edge,glint)),.76+.24*glint);
         #include <colorspace_fragment>
       }`,
   });
-  // Radius, travel, height and sideways spread, from the leading drop to the spray.
-  const drops = [
-    [.15, 1.18, .53, 0],
-    [.084, .91, .88, -.15],
-    [.058, 1.38, .79, .16],
-    [.074, .66, .39, .26],
-  ].map(([size, travel, height, spread]) => {
-    const drop = new T.Mesh(sphere, glass);
-    drop.renderOrder = 5;
-    spray.add(drop);
-    return { drop, size, travel, height, spread };
-  });
+  const stream = new T.Mesh(new T.SphereGeometry(1, 24, 48), glass);
+  stream.renderOrder = 5;
+  stream.visible = false;
+  tank.add(stream);
   let start = -Infinity;
   return (time, roll, tilt) => {
-    if (!spray.visible) {
+    if (time - start >= 1.45) {
       // Test the unconstrained slope before the waterline is capped at the lip.
-      if (time - start < 1.45 || Math.hypot(roll, tilt) * water.radius.value < .126) return;
+      if (Math.hypot(roll, tilt) * water.radius.value < .126) return;
       start = time;
-      spray.visible = true;
-      spray.rotation.y = Math.atan2(tilt, roll);
+      stream.rotation.y = Math.atan2(tilt, roll);
     }
     const age = time - start;
-    if (age >= 1.16) {
-      spray.visible = false;
-      return;
-    }
-    for (let i = 0; i < drops.length; i++) {
-      const { drop, size, travel, height, spread } = drops[i];
-      const t = age - i * .026;
-      const out = T.MathUtils.clamp(t / .37, 0, 1);
-      const back = T.MathUtils.clamp((t - .82) / .26, 0, 1);
-      const path = 1 - (1 - out) ** 2 - back ** 2;
-      const r = size * T.MathUtils.smoothstep(path, 0, .32);
-      drop.visible = r > 0;
-      if (!drop.visible) continue;
-      const stretch = 1 + 1.55 * Math.sin(Math.PI * back);
-      drop.scale.set(r * stretch, r / Math.sqrt(stretch), r);
-      drop.rotation.z = Math.atan2(height, travel);
-      drop.position.set(
-        1.55 + travel * path,
-        1.29 + height * path + .34 * Math.sin(Math.PI * path),
-        spread * path,
-      );
-    }
+    const out = Math.min(age / .37, 1);
+    const back = T.MathUtils.clamp((age - .82) / .26, 0, 1);
+    reach.value = 1 - (1 - out) ** 2 - back ** 2;
+    stream.visible = reach.value > 0;
   };
 }
 
