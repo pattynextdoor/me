@@ -144,9 +144,79 @@ function optical(mat, water) {
   mat.dispose();
   return material;
 }
+
+// The spill clears the rim, hangs for half a beat, then snaps back inside.
+function spill(tank, water) {
+  const spray = new T.Group();
+  tank.add(spray);
+  spray.visible = false;
+  const sphere = new T.SphereGeometry(1, 20, 12);
+  const glass = new T.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    vertexShader,
+    fragmentShader: `
+      varying vec3 n;
+      void main() {
+        vec3 N = normalize(n);
+        float edge = pow(1.-clamp(N.z,0.,1.), 2.);
+        vec3 blue = mix(vec3(.026,.25,.68),vec3(.2,.79,1.),.5-.5*N.y);
+        float glint = smoothstep(.9,.95,dot(N,vec3(-.41,.58,.7)));
+        gl_FragColor = vec4(mix(blue,vec3(.9,1.,1.),max(edge,glint)),.84+.16*glint);
+        #include <colorspace_fragment>
+      }`,
+  });
+  // Radius, travel, height and sideways spread, from the leading drop to the spray.
+  const drops = [
+    [.15, 1.18, .53, 0],
+    [.084, .91, .88, -.15],
+    [.058, 1.38, .79, .16],
+    [.074, .66, .39, .26],
+  ].map(([size, travel, height, spread]) => {
+    const drop = new T.Mesh(sphere, glass);
+    drop.renderOrder = 5;
+    spray.add(drop);
+    return { drop, size, travel, height, spread };
+  });
+  let start = -Infinity;
+  return (time, roll, tilt) => {
+    if (!spray.visible) {
+      // Test the unconstrained slope before the waterline is capped at the lip.
+      if (time - start < 1.45 || Math.hypot(roll, tilt) * water.radius.value < .126) return;
+      start = time;
+      spray.visible = true;
+      spray.rotation.y = Math.atan2(tilt, roll);
+    }
+    const age = time - start;
+    if (age >= 1.16) {
+      spray.visible = false;
+      return;
+    }
+    for (let i = 0; i < drops.length; i++) {
+      const { drop, size, travel, height, spread } = drops[i];
+      const t = age - i * .026;
+      const out = T.MathUtils.clamp(t / .37, 0, 1);
+      const back = T.MathUtils.clamp((t - .82) / .26, 0, 1);
+      const path = 1 - (1 - out) ** 2 - back ** 2;
+      const r = size * T.MathUtils.smoothstep(path, 0, .32);
+      drop.visible = r > 0;
+      if (!drop.visible) continue;
+      const stretch = 1 + 1.55 * Math.sin(Math.PI * back);
+      drop.scale.set(r * stretch, r / Math.sqrt(stretch), r);
+      drop.rotation.z = Math.atan2(height, travel);
+      drop.position.set(
+        1.55 + travel * path,
+        1.29 + height * path + .34 * Math.sin(Math.PI * path),
+        spread * path,
+      );
+    }
+  };
+}
+
 // Rotate the liquid about the sphere's centre, not the centre of the disc.
 // A damped spring keeps a short memory of the bowl's actual angular motion.
-function slosh(world, liquid, up) {
+function slosh(world, liquid, water) {
+  const splash = spill(liquid.parent, water);
   let previousTime = 0;
   let pitch = 0, yaw = 0;
   let roll = 0, tilt = 0, rollSpeed = 0, tiltSpeed = 0;
@@ -155,23 +225,23 @@ function slosh(world, liquid, up) {
     if (!dt) return;
     previousTime = elapsed;
     const rotation = world.parent.rotation;
-    rollSpeed -= 3.4 * (rotation.y - yaw);
-    tiltSpeed -= 3.8 * (rotation.x - pitch);
+    rollSpeed -= 4.7 * (rotation.y - yaw);
+    tiltSpeed -= 5.2 * (rotation.x - pitch);
     pitch = rotation.x;
     yaw = rotation.y;
     // Small steps keep the same rebound at low frame rates.
     const steps = Math.ceil(dt * 90);
     const h = dt / steps;
     for (let i = 0; i < steps; i++) {
-      rollSpeed -= (95 * roll + 5.6 * rollSpeed) * h;
-      tiltSpeed -= (95 * (tilt + 0.32 * pitch) + 5.6 * tiltSpeed) * h;
+      rollSpeed -= (84 * roll + 4.4 * rollSpeed) * h;
+      tiltSpeed -= (84 * (tilt + 0.32 * pitch) + 4.4 * tiltSpeed) * h;
       roll += rollSpeed * h;
       tilt += tiltSpeed * h;
     }
-    // The waterline has just 0.126 units of clearance below the glass lip.
+    splash(elapsed, roll, tilt);
     const scale = 0.06 / Math.hypot(0.06, roll, tilt);
     liquid.rotation.set(tilt * scale, 0, roll * scale);
-    up.set(0, 1, 0).applyQuaternion(liquid.quaternion);
+    water.waterUp.value.set(0, 1, 0).applyQuaternion(liquid.quaternion);
   };
 }
 
@@ -185,7 +255,6 @@ export function bind(world) {
     waterUp: { value: up },
   };
   const liquid = new T.Group();
-  const moveWater = slosh(world, liquid, up);
   const paint = new Map(),
     grass = [],
     bubbles = [];
@@ -215,6 +284,7 @@ export function bind(world) {
     .translate(0, min.y, 0);
   tank.add(liquid);
   liquid.add(surface, tank.getObjectByName("Water"), line);
+  const moveWater = slosh(world, liquid, water);
   let start = -3,
     offset = 0;
   // Keep the extra distance travelled after the burst has subsided.
