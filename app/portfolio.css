@@ -112,15 +112,6 @@ html:has(.portfolio) {
   font-size: clamp(17px, 1.36vw, 20px);
   letter-spacing: -0.018em;
 }
-:where(.portfolio) .intro a {
-  color: var(--ink);
-  text-decoration: underline;
-  text-decoration-color: var(--tertiary);
-  text-underline-offset: 4px;
-}
-:where(.portfolio) .intro a:hover {
-  text-decoration-color: currentColor;
-}
 :where(.portfolio) .art {
   flex: none;
   position: relative;
@@ -675,9 +666,6 @@ html:has(.portfolio) {
     max-width: 530px;
     text-wrap: pretty;
   }
-  :where(.portfolio) .intro br {
-    display: none;
-  }
   :where(.portfolio) .gallery {
     --width: 51%;
     padding-left: 55%;
@@ -750,9 +738,6 @@ html:has(.portfolio) {
     font-size: 16px;
     margin-top: 22px;
     line-height: 1.55;
-  }
-  :where(.portfolio) .intro br {
-    display: none;
   }
   :where(.portfolio) .sectionhead {
     padding: 19px 0;

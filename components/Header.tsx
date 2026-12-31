@@ -34,9 +34,8 @@ export default function Header() {
             Patrick <b style={{ fontWeight: "inherit" }}>Tumbucon.</b>
           </h1>
           <p className="intro">
-            Senior Software Engineer at <a href="https://guild.com">Guild</a>. I build things that
-            are useful to me.
-            <br /> I like giving them a little thematic flair.
+            I build things that are useful to me. I enjoy thematic flair, delightful QoL, and
+            shifting parts of a design in a bold direction.
           </p>
         </div>
         <button className="art" aria-label="Pause motion">
