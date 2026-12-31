@@ -1,6 +1,8 @@
 .portrait {
   font: 12px var(--font-family-mono);
-  color: #222834;
+  color-scheme: dark;
+  color: var(--color-primary);
+  background: var(--color-background);
   display: grid;
   place-items: center;
   height: 100svh;
@@ -18,16 +20,34 @@
 }
 .portrait .stage {
   position: relative;
+  isolation: isolate;
   width: min(100%, 94svh);
   aspect-ratio: 1;
+}
+.portrait .stage::before {
+  content: "";
+  position: absolute;
+  inset: -25%;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--dither, url(/portraits/dither.png)) center / 100% 100% no-repeat var(--paper);
+  opacity: 0.62;
+}
+@media (max-width: 730px) {
+  .portrait .stage {
+    --dither: url(/portraits/dither-small.png);
+  }
 }
 .portrait button:disabled {
   cursor: auto;
 }
 .portrait button:focus-visible,
 .portrait a:focus-visible {
-  outline: 2px solid #176fbf;
+  outline: 2px solid currentColor;
   outline-offset: 4px;
+}
+.portrait .stage:focus-visible {
+  outline-offset: -5px;
 }
 .portrait canvas {
   position: absolute;
@@ -39,9 +59,9 @@
   position: absolute;
   left: 50%;
   top: 92%;
-  width: var(--shadow-width);
+  width: var(--shade);
   height: 7%;
-  background: radial-gradient(ellipse closest-side, #272630, transparent);
+  background: radial-gradient(ellipse closest-side, #00010c, transparent);
   transform: translate(-50%, -50%);
   opacity: 0;
   box-shadow: none;
@@ -106,16 +126,6 @@
   height: 100%;
   object-fit: contain;
 }
-.portrait .stage {
-  --shadow-width: var(--shade);
-  color: inherit;
-}
-.portrait footer a {
-  text-decoration: underline;
-}
 html:has(.portrait) .pointer-dot::before {
-  background: #222834;
-}
-html:has(.portrait) .pointer-ring {
-  border-color: rgb(34 40 52/0.5);
+  box-shadow: 0 0 0 1px rgb(2 6 23 / 0.55);
 }

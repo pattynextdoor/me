@@ -23,7 +23,7 @@ export default async function Portrait(props: Props) {
     <section
       className="portrait"
       style={
-        { background: project.background, "--shade": `${project.shade * 100}%` } as CSSProperties
+        { "--paper": project.paper, "--shade": `${project.shade * 100}%` } as CSSProperties
       }
       aria-label={project.title}
     >

@@ -11,7 +11,6 @@ export const projects = [
     tag: "PT–01",
     action: "Tune dials",
     caption: "MM–01 / Handheld interpreter",
-    background: "#e5e5e5",
   },
   {
     href: "https://github.com/pattynextdoor/tp",
@@ -25,7 +24,6 @@ export const projects = [
     tag: "PT–02",
     action: "Insert cartridge",
     caption: "TP–02 / Spatial transmitter",
-    background: "#d9e0e7",
   },
   {
     href: "https://stocking-fish.vercel.app/",
@@ -39,7 +37,6 @@ export const projects = [
     tag: "PT–03",
     action: "Release bubbles",
     caption: "SF–03 / Macroalgae & soft corals",
-    background: "#d8dce4",
   },
   {
     href: "https://github.com/pattynextdoor/ditto",
@@ -53,6 +50,5 @@ export const projects = [
     tag: "PT–04",
     action: "Reshape",
     caption: "DT–04 / Programmable matter",
-    background: "#dedee6",
   },
 ] as const;
