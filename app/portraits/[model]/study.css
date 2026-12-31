@@ -113,7 +113,7 @@
 .portrait footer a {
   text-decoration: underline;
 }
-html:has(.portrait) .pointer-dot {
+html:has(.portrait) .pointer-dot::before {
   background: #222834;
 }
 html:has(.portrait) .pointer-ring {
