@@ -7,20 +7,20 @@ const toys = [
   {
     id: "microtome",
     name: "Microtome",
-    description: "Markdown reader",
+    description: "MD to HTML, in Blood",
     action: "Fan out chapters",
   },
   {
     id: "toph",
     name: "toph",
-    description: "AI agent monitor",
+    description: "CLI Agent Dashboard in Go",
     action: "Switch activity views",
     href: "https://www.patricktumbucon.com/toph",
   },
   {
     id: "dossier",
     name: "Dossier",
-    description: "Ticket briefs",
+    description: "Context synthesis Tauri app",
     action: "Open the case file",
     href: "https://dossier-landing.vercel.app/",
   },
