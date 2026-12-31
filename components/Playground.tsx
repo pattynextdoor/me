@@ -7,7 +7,7 @@ const toys = [
   {
     id: "microtome",
     name: "Microtome",
-    description: "MD to HTML, in Blood",
+    description: "MD to HTML in Blood",
     action: "Fan out chapters",
   },
   {
