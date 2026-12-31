@@ -2,6 +2,7 @@ import Header from "@/components/Header";
 import ExperienceSection from "@/components/ExperienceSection";
 import ProjectsSection from "@/components/ProjectsSection";
 import Playground from "@/components/Playground";
+import About from "@/components/About";
 import Footer from "@/components/Footer";
 import { getAllPosts } from "@/lib/posts";
 import "./portfolio.css";
@@ -26,6 +27,7 @@ export default function Home() {
       </svg>
 
       <Header showBlog={posts.length > 0} />
+      <About />
       <ExperienceSection />
       <ProjectsSection />
       <Playground />

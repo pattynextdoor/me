@@ -3,13 +3,13 @@ import { type CSSProperties, useEffect } from "react";
 import { projects } from "@/lib/projects";
 import { setupShowcase } from "./portraits/showcase";
 import { setupGallery } from "./portraits/gallery";
-import { setupSculpture } from "./portraits/sculpture";
+import { setupControls } from "./portraits/controls";
 
 export default function ProjectsSection() {
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    setupSculpture(signal);
+    setupControls(signal);
     setupShowcase(signal);
     setupGallery(signal);
     return () => controller.abort();

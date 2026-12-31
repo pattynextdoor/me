@@ -9,6 +9,7 @@ const toys = [
     name: "Microtome",
     description: "MD to HTML in Blood",
     action: "Show anatomical cross-section",
+    href: "https://github.com/pattynextdoor/microtome",
   },
   {
     id: "toph",
@@ -94,14 +95,12 @@ export default function Playground() {
               </span>
             </button>
             <h3>
-              {href ? (
-                <a href={href}>
-                  {name}{" "}
-                  <svg className="arrow" aria-hidden="true">
-                    <use href="#out" />
-                  </svg>
-                </a>
-              ) : name}
+              <a href={href}>
+                {name}{" "}
+                <svg className="arrow" aria-hidden="true">
+                  <use href="#out" />
+                </svg>
+              </a>
             </h3>
             <p>{description}</p>
           </li>
