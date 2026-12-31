@@ -1,42 +1,48 @@
-"use client";
-
-import { motion } from "framer-motion";
-import { cascadeContainer, fadeScaleIn } from "@/lib/animations";
-
-// Header: 3 animated children starting at 0s (items at 0, 0.08, 0.16s)
-const headerContainer = cascadeContainer(0);
-
 export default function Header() {
   return (
-    <motion.header
-      className="pt-16 pb-6"
-      variants={headerContainer}
-    >
-      <motion.div variants={fadeScaleIn} className="flex items-center justify-between mb-8">
-        <h1 className="text-[36px] font-semibold tracking-[-0.04em] text-primary leading-none">
-          Patrick Tumbucon
-        </h1>
-        <nav>
-          <a
-            href="/blog"
-            className="text-sm text-secondary hover:text-primary transition-colors duration-150 hover:underline underline-offset-4"
-          >
-            Blog
+    <>
+      <header>
+        <div className="home">
+          <a className="logo" href="#top" aria-label="Patrick Tumbucon — home">
+            <svg width="39" height="35" viewBox="0 0 39 35" fill="currentColor" aria-hidden="true">
+              <path
+                fillRule="evenodd"
+                d="M1 11 19.5 1 38 11 28 16.5 20.8 12.6 24 11 19.5 8.6 14.7 11 26.5 17.4 14 24.2 8 21v8L1 25zm7 4.2v2.1l6 3.2 2-1.1zM38 14v8l-6.5 3.6v4L24 34v-4.4l-6 3.2v-7.9z"
+              />
+            </svg>
+          </a>
+          <div className="clock mono">
+            Seattle, WA <time id="now"></time>
+          </div>
+        </div>
+        <nav aria-label="Main">
+          <a href="#experience">Experience</a>
+          <a href="#projects">Projects</a>
+          <a href="/blog">Blog</a>
+          <a href="mailto:patricktumbucon@gmail.com">
+            Email{" "}
+            <svg className="arrow" aria-hidden="true">
+              <use href="#out" />
+            </svg>
           </a>
         </nav>
-      </motion.div>
+      </header>
 
-      <motion.p variants={fadeScaleIn} className="text-sm text-tertiary mb-6">
-        Seattle, WA
-      </motion.p>
-
-      <motion.p
-        variants={fadeScaleIn}
-        className="text-sm leading-relaxed text-secondary max-w-[480px]"
-      >
-        I build things that are useful to me. I enjoy thematic flair,
-        delightful QoL, and shifting parts of a design in a bold direction.
-      </motion.p>
-    </motion.header>
+      <section className="hero" aria-labelledby="name">
+        <div>
+          <h1 id="name">
+            Patrick <b style={{ fontWeight: "inherit" }}>Tumbucon.</b>
+          </h1>
+          <p className="intro">
+            Senior Software Engineer at <a href="https://guild.com">Guild</a>. I build things that
+            are useful to me.
+            <br /> I like giving them a little thematic flair.
+          </p>
+        </div>
+        <button className="art" aria-label="Pause motion">
+          <canvas aria-hidden="true"></canvas>
+        </button>
+      </section>
+    </>
   );
 }

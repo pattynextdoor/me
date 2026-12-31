@@ -1,22 +1,47 @@
-"use client";
-
-import { motion } from "framer-motion";
 import Header from "@/components/Header";
 import ExperienceSection from "@/components/ExperienceSection";
 import ProjectsSection from "@/components/ProjectsSection";
 import Footer from "@/components/Footer";
+import { getAllPosts } from "@/lib/posts";
+import "./portfolio.css";
+
+const date = new Intl.DateTimeFormat("en-US", {
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC",
+});
 
 export default function Home() {
+  const posts = getAllPosts();
   return (
-    <motion.div
-      className="max-w-[640px] mx-auto px-6"
-      initial="hidden"
-      animate="show"
-    >
+    <div id="top" className="portfolio">
+      <svg className="defs" aria-hidden="true">
+        <symbol id="out" viewBox="0 0 16 16">
+          <path d="M3 13 13 3M3.5 3H13v9.5" />
+        </symbol>
+      </svg>
+
       <Header />
       <ExperienceSection />
       <ProjectsSection />
+      {posts.length > 0 && (
+        <section className="lower writing">
+          <div className="sectionhead">
+            <h2>Writing</h2>
+          </div>
+          {posts.map(({ slug, frontmatter, readingTime }) => (
+            <a className="row" key={slug} href={"/blog/" + slug}>
+              <strong>{frontmatter.title}</strong>
+              <span className="credit">
+                <time dateTime={frontmatter.date}>{date.format(new Date(frontmatter.date))}</time> ·{" "}
+                {Math.ceil(readingTime.minutes)} min read
+              </span>
+            </a>
+          ))}
+        </section>
+      )}
       <Footer />
-    </motion.div>
+    </div>
   );
 }

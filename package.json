@@ -26,6 +26,7 @@
     "rehype-slug": "^6.0.0",
     "remark-gfm": "^4.0.1",
     "tailwind-merge": "^3.5.0",
+    "three": "0.176.0",
     "zod": "^4.1.12"
   },
   "devDependencies": {

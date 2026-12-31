@@ -1,0 +1,943 @@
+html:has(.portfolio) {
+  scroll-padding-top: 26px;
+  color-scheme: dark;
+  background: var(--color-background);
+}
+.portfolio {
+  --navy: var(--color-background);
+  --ink: var(--color-primary);
+  --quiet: var(--color-secondary);
+  --tertiary: var(--color-tertiary);
+  --line: var(--color-border);
+  font: 16px/1.55 var(--font-family-sans);
+  max-width: 1280px;
+  width: 88%;
+  margin: auto;
+}
+.portfolio button {
+  cursor: pointer;
+}
+.portfolio :is(a, button) {
+  transition: color 0.2s;
+}
+.portfolio :is(a, button):hover {
+  color: var(--ink);
+}
+.portfolio :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 5px;
+}
+:where(.portfolio) .arrow {
+  display: inline-block;
+  vertical-align: -0.08em;
+  width: 0.92em;
+  height: 0.92em;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  fill: none;
+  transition: transform 0.25s;
+}
+:where(.portfolio) a:hover .arrow {
+  transform: translate(2px, -2px);
+}
+:where(.portfolio) .defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+:where(.portfolio) .mono,
+:where(.portfolio) .credit {
+  font: 12px/1.5 var(--font-family-mono);
+  color: var(--quiet);
+  font-variant-numeric: tabular-nums;
+}
+:where(.portfolio) header,
+:where(.portfolio) nav,
+:where(.portfolio) .home,
+:where(.portfolio) .sectionhead,
+:where(.portfolio) .views,
+:where(.portfolio) footer,
+:where(.portfolio) .contact {
+  display: flex;
+  align-items: center;
+}
+:where(.portfolio) header,
+:where(.portfolio) .sectionhead,
+:where(.portfolio) footer {
+  justify-content: space-between;
+}
+:where(.portfolio) header {
+  height: 84px;
+  border-bottom: 1px solid var(--line);
+}
+:where(.portfolio) .home {
+  gap: 22px;
+}
+:where(.portfolio) .logo {
+  display: block;
+}
+:where(.portfolio) .clock {
+  display: flex;
+  gap: 10px;
+}
+:where(.portfolio) nav,
+:where(.portfolio) .contact {
+  gap: 30px;
+  font-size: 14px;
+  color: var(--quiet);
+}
+:where(.portfolio) nav a:last-child {
+  padding-left: 28px;
+  border-left: 1px solid var(--line);
+}
+:where(.portfolio) .hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: clamp(48px, 4.6vw, 68px) 0;
+}
+:where(.portfolio) h1 {
+  font-size: clamp(50px, 6.55vw, 94px);
+  font-weight: 520;
+  letter-spacing: -0.056em;
+  line-height: 1.05;
+  margin-left: -0.055em;
+}
+:where(.portfolio) .intro {
+  margin-top: 24px;
+  max-width: 640px;
+  line-height: 1.55;
+  color: var(--quiet);
+  font-size: clamp(17px, 1.36vw, 20px);
+  letter-spacing: -0.018em;
+}
+:where(.portfolio) .intro a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--tertiary);
+  text-underline-offset: 4px;
+}
+:where(.portfolio) .intro a:hover {
+  text-decoration-color: currentColor;
+}
+:where(.portfolio) .art {
+  flex: none;
+  position: relative;
+  width: clamp(170px, 19vw, 266px);
+  aspect-ratio: 1.35;
+  margin-right: 1%;
+}
+:where(.portfolio) .art canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+:where(.portfolio) .art::after {
+  content: attr(aria-label);
+  font: 11px var(--font-family-mono);
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  opacity: 0;
+  color: var(--quiet);
+  transition: opacity 0.18s;
+}
+:where(.portfolio) .art:is(:hover, :focus-visible)::after {
+  opacity: 1;
+}
+:where(.portfolio) .sectionhead {
+  border-top: 1px solid var(--line);
+  padding: 24px 0 25px;
+}
+:where(.portfolio) h2 {
+  font-weight: 500;
+  font-size: 26px;
+  letter-spacing: -0.045em;
+  line-height: 1.2;
+}
+:where(.portfolio) .views {
+  gap: 18px;
+}
+:where(.portfolio) .views button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  min-height: 36px;
+  color: var(--quiet);
+}
+:where(.portfolio) .views button[aria-pressed="true"],
+:where(.portfolio) .views button:hover {
+  color: var(--ink);
+}
+:where(.portfolio) .views svg {
+  width: 15px;
+  height: 15px;
+}
+:where(.portfolio) #experience {
+  border-top: 1px solid var(--line);
+  padding: 24px 0 30px;
+}
+:where(.portfolio) #experience h2 {
+  margin-bottom: 12px;
+}
+:where(.portfolio) #experience a {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  align-items: baseline;
+  padding: 9px 0;
+}
+:where(.portfolio) #experience img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  align-self: start;
+  margin-top: 1px;
+}
+:where(.portfolio) #experience img[src$="guild.png"] {
+  border-radius: 4px;
+}
+:where(.portfolio) .job {
+  font-size: 14px;
+  line-height: 1.45;
+  color: #b0b2bc;
+}
+:where(.portfolio) .job strong {
+  font-size: 15px;
+  font-weight: 520;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+@media (min-width: 731px) {
+  :where(.portfolio) .job strong::after {
+    content: "";
+    display: inline-block;
+    width: 3px;
+    height: 3px;
+    margin: 0 7px 0 10px;
+    vertical-align: middle;
+    border-radius: 50%;
+    background: var(--quiet);
+  }
+}
+:where(.portfolio) #experience .credit {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--quiet);
+}
+:where(.portfolio) #experience p {
+  grid-column: 2;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--quiet);
+  text-wrap: pretty;
+}
+:where(.portfolio) #projects {
+  overflow-anchor: none;
+}
+:where(.portfolio) #projects:not(.index) {
+  scroll-margin-top: max(0px, calc(var(--pin, 26px) - 26px));
+}
+:where(.portfolio) #projects:not(.index)::after {
+  content: "";
+  display: block;
+  height: clamp(970px, 165svh, 1770px);
+}
+:where(.portfolio) #projects:not(.index) .showcase {
+  position: sticky;
+  top: var(--pin, 12px);
+}
+:where(.portfolio) .progress {
+  height: 2px;
+  margin: -9px 0 7px;
+  background: #1c2130;
+  overflow: hidden;
+}
+:where(.portfolio) .progress span {
+  display: block;
+  height: 100%;
+  background: #b0b2bc;
+  transform-origin: left;
+  transform: scaleX(0);
+}
+:where(.portfolio) .index .progress {
+  display: none;
+}
+:where(.portfolio) .gallery {
+  --height: clamp(405px, min(36vw, 56svh), 560px);
+  --width: 56%;
+  --thumb: clamp(52px, min(5vw, 7.5svh), 72px);
+  --inset: calc(var(--thumb) + 20px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--height);
+  padding-left: 61%;
+  counter-reset: project;
+}
+:where(.portfolio) #projects:not(.index) .gallery::before,
+:where(.portfolio) .pick img {
+  background: var(--dither, url(/portraits/dither.png)) center/100% 100% no-repeat var(--paper);
+}
+:where(.portfolio) #projects:not(.index) .gallery::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--width);
+  clip-path: ellipse(49% 49%);
+  opacity: 0.78;
+  transition: background-color 0.38s cubic-bezier(0.25, 1, 0.5, 1);
+}
+:where(.portfolio) .project {
+  position: relative;
+  counter-increment: project;
+  --row: clamp(70px, min(6.3vw, 10svh), 96px);
+}
+:where(.portfolio) #projects:not(.index) .project + .project {
+  border-top: 1px solid var(--line);
+}
+:where(.portfolio) .pick {
+  display: flex;
+  align-items: center;
+  width: calc(100% - 44px);
+  min-height: var(--row);
+  text-align: left;
+  font-size: clamp(25px, 2.6vw, 39px);
+  font-weight: 470;
+  letter-spacing: -0.05em;
+  line-height: 1.15;
+  color: var(--quiet);
+}
+:where(.portfolio) .pick img,
+:where(.portfolio) .active .pick::before {
+  flex: none;
+  width: var(--thumb);
+  margin-right: calc(var(--inset) - var(--thumb));
+}
+:where(.portfolio) .pick img {
+  --dither: url(/portraits/dither-small.png);
+  height: var(--thumb);
+  object-fit: contain;
+  background-color: color-mix(in srgb, var(--paper) 64%, var(--navy));
+  mix-blend-mode: lighten;
+}
+:where(.portfolio) .active .pick img {
+  display: none;
+}
+:where(.portfolio) .active .pick::before {
+  content: counter(project, decimal-leading-zero);
+  font: 12px var(--font-family-mono);
+  letter-spacing: 0;
+  background: linear-gradient(var(--tertiary), var(--tertiary)) right center / calc(100% - 24px) 1px
+    no-repeat;
+}
+:where(.portfolio) .pick[aria-pressed="true"],
+:where(.portfolio) .pick:hover,
+:where(.portfolio) .pick:focus-visible,
+:where(.portfolio) .feature:is(:hover, :focus-visible) .arrow {
+  color: var(--ink);
+}
+:where(.portfolio) .feature {
+  display: block;
+}
+:where(.portfolio) .title {
+  display: flex;
+  align-items: center;
+  font-weight: 520;
+}
+:where(.portfolio) #projects:not(.index) .title {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 44px;
+  height: var(--row);
+  justify-content: flex-end;
+  font-size: 0;
+  line-height: 0;
+  margin: 0;
+}
+:where(.portfolio) #projects:not(.index) .feature:focus-visible .title {
+  outline: 2px solid var(--ink);
+}
+:where(.portfolio) .title .arrow {
+  width: 19px;
+  height: 19px;
+  color: var(--quiet);
+}
+:where(.portfolio) .active .title .arrow {
+  color: var(--ink);
+}
+:where(.portfolio) #projects:not(.index) .project:not(.active) .desc {
+  display: none;
+}
+:where(.portfolio) #projects:not(.index) .desc {
+  margin: -4px 12px 24px var(--inset);
+  max-width: 385px;
+  font-size: clamp(15px, 1.21vw, 18px);
+}
+:where(.portfolio) .study {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--width);
+  height: 100%;
+  color: var(--ink);
+  border-radius: 6px;
+  overflow: hidden;
+}
+:where(.portfolio) .study.current,
+:where(.portfolio) .study[inert] {
+  display: block;
+}
+:where(.portfolio) .study[inert] :is(.tag, .cue, .expand),
+:where(.portfolio) .study[inert] .media::before {
+  visibility: hidden;
+}
+@property --swap {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+:where(.portfolio) .study[data-side="before"] {
+  --distance: var(--swap);
+  --shift: -16px;
+}
+:where(.portfolio) .study[data-side="after"] {
+  --distance: calc(1 - var(--swap));
+  --shift: 16px;
+}
+:where(.portfolio) .study[data-side] .media :is(img, canvas) {
+  opacity: calc(1 - var(--distance) * 1.4);
+  transform: translateY(calc(var(--shift) * var(--distance)))
+    scale(calc(1 - var(--distance) * 0.12));
+}
+:where(.portfolio) .expand {
+  position: absolute;
+  right: 6px;
+  top: 5px;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+}
+:where(.portfolio) .expand svg {
+  width: 19px;
+  stroke-width: 1.55;
+  transition: transform 0.2s;
+}
+:where(.portfolio) .expand:hover svg {
+  transform: scale(1.15);
+}
+:where(.portfolio) .media {
+  --size: min(76.5%, var(--height) * 0.765);
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  touch-action: manipulation;
+}
+:where(.portfolio) .study :is(.media, .expand):hover {
+  color: inherit;
+}
+:where(.portfolio) .study :focus-visible {
+  outline-color: currentColor;
+  outline-offset: -5px;
+}
+:where(.portfolio) .cue {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  bottom: 18px;
+  left: 20px;
+  font: 12px var(--font-family-mono);
+}
+:where(.portfolio) .cue::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: 1px solid;
+  border-radius: 50%;
+}
+:where(.portfolio) .media:is(:hover, :focus-visible) .cue::before {
+  background: currentColor;
+}
+:where(.portfolio) .media:active .cue {
+  transform: translateY(1px);
+}
+:where(.portfolio) .media:disabled {
+  cursor: default;
+}
+:where(.portfolio) .media:disabled .cue {
+  display: none;
+}
+:where(.portfolio) .media img,
+:where(.portfolio) .media canvas {
+  width: var(--size);
+  height: auto;
+  aspect-ratio: 1;
+  position: absolute;
+  display: block;
+}
+:where(.portfolio) .media canvas,
+:where(.portfolio) .media.live img,
+:where(.portfolio) .index .study,
+:where(.portfolio) .index .pick {
+  display: none;
+}
+:where(.portfolio) .media.live canvas {
+  display: block;
+}
+:where(.portfolio) .media[data-model="tp"] {
+  --signal-frame: 0.765;
+}
+:where(.portfolio) .media[data-model="tp"] canvas {
+  width: calc(var(--size) / var(--signal-frame));
+}
+:where(.portfolio) .media::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 82%;
+  width: calc(var(--size) * var(--shade));
+  height: 5%;
+  background: radial-gradient(ellipse closest-side, #00010c, transparent);
+  transform: translate(-50%, -50%) scale(var(--scale, 1));
+  opacity: var(--opacity, 0.3);
+}
+:where(.portfolio) .tag {
+  position: absolute;
+  left: 20px;
+  top: 18px;
+  font: 12px var(--font-family-mono);
+  letter-spacing: 0.02em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(.portfolio) #projects:not(.index) .gallery::before {
+    mask:
+      radial-gradient(ellipse closest-side, transparent 36%, #000 65%, transparent 100%) center
+        no-repeat,
+      linear-gradient(#000a, #000a);
+    animation:
+      ripple 5s linear infinite paused,
+      drift-x 4.6s ease-in-out infinite alternate paused,
+      drift-y 3.4s -1.7s ease-in-out infinite alternate paused;
+  }
+  :where(.portfolio) #projects:not(.index) .gallery[data-moving]::before {
+    animation-play-state: running;
+  }
+  @keyframes ripple {
+    from {
+      mask-size:
+        1% 1%,
+        100% 100%;
+    }
+    to {
+      mask-size:
+        270% 270%,
+        100% 100%;
+    }
+  }
+  @keyframes drift-x {
+    from {
+      translate: -0.5% 0;
+    }
+    to {
+      translate: 0.5% 0;
+    }
+  }
+  @keyframes drift-y {
+    from {
+      transform: translateY(0.5%);
+    }
+    to {
+      transform: translateY(-0.5%);
+    }
+  }
+  :where(.portfolio) .active .desc {
+    animation: arrive 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+}
+:where(.portfolio) .views #motion {
+  position: relative;
+  padding-right: 16px;
+  min-height: 38px;
+}
+:where(.portfolio) #motion::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  height: 18px;
+  border-right: 1px solid var(--line);
+}
+:where(.portfolio) #motion .play,
+:where(.portfolio) #motion[data-paused] .pause {
+  display: none;
+}
+:where(.portfolio) #motion[data-paused] .play {
+  display: block;
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.portfolio) .views #motion {
+    display: none;
+  }
+  :where(.portfolio) #projects:not(.index) .gallery::before {
+    opacity: 0.62;
+  }
+}
+:where(.portfolio) .desc {
+  display: block;
+  color: var(--quiet);
+  line-height: 1.5;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+:where(.portfolio) .row,
+:where(.portfolio) .index .feature {
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 24% 1fr auto;
+  align-items: baseline;
+  gap: 14px;
+  padding: 19px 0;
+  font-size: 15px;
+}
+:where(.portfolio) .row strong,
+:where(.portfolio) .index .title {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-size: 17px;
+  margin: 0;
+}
+:where(.portfolio) .row span {
+  color: var(--quiet);
+}
+:where(.portfolio) .index .gallery {
+  display: block;
+  min-height: 0;
+  padding: 0;
+}
+:where(.portfolio) .index .feature {
+  position: relative;
+}
+:where(.portfolio) .index .arrow {
+  position: absolute;
+  right: 0;
+  top: calc(50% - 8px);
+}
+:where(.portfolio) .index .active .title .arrow {
+  color: var(--quiet);
+}
+:where(.portfolio) .index .feature:hover .arrow {
+  color: var(--ink);
+}
+:where(.portfolio) .contact .arrow {
+  margin-left: 4px;
+}
+:where(.portfolio) .lower {
+  padding-top: 65px;
+}
+:where(.portfolio) .lower .row:first-of-type {
+  border: 0;
+  padding-top: 0;
+}
+:where(.portfolio) .credit {
+  text-align: right;
+}
+:where(.portfolio) .writing strong {
+  grid-column: span 2;
+}
+:where(.portfolio) footer {
+  margin-top: 72px;
+  border-top: 1px solid var(--line);
+  padding: 30px 0 58px;
+}
+@media (max-width: 1020px) {
+  .portfolio {
+    width: 90%;
+  }
+  :where(.portfolio) .intro {
+    max-width: 530px;
+    text-wrap: pretty;
+  }
+  :where(.portfolio) .intro br {
+    display: none;
+  }
+  :where(.portfolio) .gallery {
+    --width: 51%;
+    padding-left: 55%;
+    --height: 380px;
+    --thumb: 48px;
+    --inset: 62px;
+  }
+  :where(.portfolio) .project {
+    --row: 65px;
+  }
+  :where(.portfolio) .row,
+  :where(.portfolio) .index .feature {
+    grid-template-columns: 27% 1fr auto;
+  }
+  :where(.portfolio) .art {
+    width: 19vw;
+  }
+  :where(.portfolio) .hero {
+    padding: 53px 0;
+  }
+}
+@media (max-width: 730px) {
+  .portfolio {
+    width: calc(100% - 42px);
+    max-width: 530px;
+  }
+  :where(.portfolio) header {
+    height: 68px;
+  }
+  :where(.portfolio) .clock {
+    display: none;
+  }
+  :where(.portfolio) nav,
+  :where(.portfolio) .contact {
+    gap: 16px;
+    font-size: 13px;
+  }
+  :where(.portfolio) nav a:last-child {
+    border: 0;
+    padding: 0;
+  }
+  :where(.portfolio) .logo svg {
+    width: 31px;
+  }
+  :where(.portfolio) .hero {
+    position: relative;
+    display: block;
+    padding: 46px 0 42px;
+  }
+  :where(.portfolio) .hero h1 {
+    font-size: clamp(35px, 11.25vw, 62px);
+    line-height: 1;
+  }
+  :where(.portfolio) .hero h1 b {
+    display: block;
+    font-weight: inherit;
+  }
+  :where(.portfolio) .art {
+    position: absolute;
+    right: 0;
+    top: 45px;
+    width: 31%;
+    margin: 0;
+    aspect-ratio: 1.16;
+  }
+  :where(.portfolio) .art::after {
+    font-size: 10px;
+  }
+  :where(.portfolio) .intro {
+    font-size: 16px;
+    margin-top: 22px;
+    line-height: 1.55;
+  }
+  :where(.portfolio) .intro br {
+    display: none;
+  }
+  :where(.portfolio) .sectionhead {
+    padding: 19px 0;
+  }
+  :where(.portfolio) .views {
+    gap: 15px;
+  }
+  :where(.portfolio) .views button {
+    min-height: 40px;
+    font-size: 13px;
+  }
+  :where(.portfolio) .tag {
+    top: 14px;
+    left: 14px;
+    font-size: 11px;
+  }
+  :where(.portfolio) h2 {
+    font-size: 23px;
+  }
+  :where(.portfolio) .row,
+  :where(.portfolio) .index .feature {
+    grid-template-columns: 1fr auto;
+    gap: 3px 10px;
+    padding: 15px 0;
+    font-size: 14px;
+  }
+  :where(.portfolio) .index .desc {
+    grid-area: 2/1 / auto/3;
+    font-size: 14px;
+  }
+  :where(.portfolio) .index .arrow {
+    top: 20px;
+  }
+  :where(.portfolio) .index .title {
+    padding-right: 26px;
+  }
+  :where(.portfolio) .row strong {
+    grid-column: 1;
+  }
+  :where(.portfolio) .row span:not(.credit) {
+    grid-area: 2/1 / auto/3;
+  }
+  :where(.portfolio) .row .credit {
+    grid-area: 1/2;
+    font-size: 11px;
+  }
+  :where(.portfolio) .lower {
+    padding-top: 42px;
+  }
+  :where(.portfolio) .writing .row .credit {
+    grid-area: 2/1;
+    text-align: left;
+  }
+  :where(.portfolio) .writing .row strong {
+    grid-column: 1/-1;
+  }
+  :where(.portfolio) footer {
+    display: block;
+    padding: 24px 0 40px;
+    margin-top: 46px;
+  }
+  :where(.portfolio) footer .mono {
+    display: block;
+    margin-top: 15px;
+  }
+  :where(.portfolio) .contact {
+    gap: 24px;
+    font-size: 15px;
+  }
+  :where(.portfolio) #experience {
+    padding: 19px 0 20px;
+  }
+  :where(.portfolio) #experience h2 {
+    margin-bottom: 8px;
+  }
+  :where(.portfolio) #experience a {
+    gap: 3px 10px;
+  }
+  :where(.portfolio) .job {
+    font-size: 13px;
+  }
+  :where(.portfolio) .job strong {
+    display: block;
+  }
+  :where(.portfolio) #experience .credit {
+    font-size: 11px;
+  }
+  :where(.portfolio) #experience p {
+    grid-column: 2/-1;
+  }
+  :where(.portfolio) .gallery {
+    --height: min(85vw, 40svh);
+    --width: 100%;
+    --thumb: clamp(36px, 5svh, 46px);
+    --inset: calc(var(--thumb) + 13px);
+    padding: calc(var(--height) + 10px) 0 0;
+  }
+  :where(.portfolio) #projects:not(.index) .gallery::before,
+  :where(.portfolio) .study {
+    --dither: url(/portraits/dither-small.png);
+    height: var(--height);
+  }
+  :where(.portfolio) .expand {
+    top: 0;
+    right: 0;
+  }
+  :where(.portfolio) .expand svg {
+    width: 17px;
+  }
+  :where(.portfolio) .cue {
+    bottom: 10px;
+    left: 12px;
+    font-size: 10px;
+    gap: 5px;
+  }
+  :where(.portfolio) .project {
+    --row: clamp(46px, 6.7svh, 60px);
+  }
+  :where(.portfolio) .pick {
+    font-size: 24px;
+  }
+  :where(.portfolio) #projects:not(.index) .desc {
+    margin: 0 0 15px var(--inset);
+    font-size: 14px;
+    min-height: 3em;
+  }
+  :where(.portfolio) .title .arrow {
+    width: 16px;
+    height: 16px;
+  }
+}
+@media (max-width: 380px) {
+  :where(.portfolio) nav {
+    gap: 11px;
+    font-size: 12px;
+  }
+  :where(.portfolio) .views {
+    gap: 12px;
+  }
+  :where(.portfolio) .intro {
+    font-size: 15px;
+  }
+}
+:where(.portfolio) :is(nav, .contact) a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+:where(.portfolio) :is(#experience a, .project, .writing .row) {
+  position: relative;
+  isolation: isolate;
+}
+:where(.portfolio) :is(#experience a, .project, .writing .row)::before {
+  content: "";
+  position: absolute;
+  inset: 0 -12px;
+  z-index: -1;
+  border-radius: 6px;
+}
+:where(.portfolio) :is(#experience a, .writing .row):focus-visible::before,
+:where(.portfolio) .project:has(:focus-visible)::before {
+  background: rgb(255 255 255/0.03);
+}
+@media (hover: hover) and (pointer: fine) {
+  :where(.portfolio) :is(#experience a, .project, .writing .row):hover::before {
+    background: rgb(255 255 255/0.03);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :where(.portfolio) :is(#experience a, .project, .writing .row),
+  :where(.portfolio) :is(#experience a, .project, .writing .row)::before {
+    transition:
+      translate 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  html:has(.portfolio):not(:has(#motion[data-paused]))
+    :is(#experience a, .project, .writing .row):hover {
+    translate: 4px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.portfolio) {
+    scroll-behavior: auto;
+  }
+  :where(.portfolio) *,
+  :where(.portfolio) *::before {
+    transition: none !important;
+  }
+}

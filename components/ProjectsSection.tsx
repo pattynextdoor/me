@@ -1,147 +1,116 @@
 "use client";
-
-import { motion } from "framer-motion";
-import { useRef } from "react";
-import { cascadeContainer, fadeScaleIn, rowHover } from "@/lib/animations";
-
-// Projects: 9 animated rows, starts after Experience's 4 items end (~0.56s)
-const projectsContainer = cascadeContainer(0.56);
-
-import { ZapIcon } from "@/components/ui/zap";
-import { FileStackIcon } from "@/components/ui/file-stack";
-import { TerminalIcon } from "@/components/ui/terminal";
-import { BrainIcon } from "@/components/ui/brain";
-import { SparklesIcon } from "@/components/ui/sparkles";
-import { AudioLinesIcon } from "@/components/ui/audio-lines";
-import { BookTextIcon } from "@/components/ui/book-text";
-import { FishSymbolIcon } from "@/components/ui/fish-symbol";
-import { BotIcon } from "@/components/ui/bot";
-
-interface AnimatedIconHandle {
-  startAnimation: () => void;
-  stopAnimation: () => void;
-}
-
-interface ProjectItem {
-  name: string;
-  description: string;
-  color: string;
-  href?: string;
-  Icon: React.ForwardRefExoticComponent<any>;
-}
-
-const projects: ProjectItem[] = [
-  {
-    name: "toph",
-    description: "Terminal dashboard that monitors AI coding agents in real-time. btop for AI.",
-    color: "#10B981",
-    Icon: TerminalIcon,
-    href: "https://patricktumbucon.com/toph",
-  },
-  {
-    name: "tp",
-    description: "Teleport anywhere in or between projects. My rendition of zoxide.",
-    color: "#FACC15",
-    Icon: ZapIcon,
-    href: "https://github.com/pattynextdoor/tp",
-  },
-  {
-    name: "ditto",
-    description: "A personal dotfile manager that supports hooks. My rendition of GNU Stow.",
-    color: "#8B5CF6",
-    Icon: FileStackIcon,
-    href: "https://github.com/pattynextdoor/ditto",
-  },
-  {
-    name: "uberfetch",
-    description: "Arcane shapes in your terminal! My rendition of neofetch.",
-    color: "#F97316",
-    Icon: SparklesIcon,
-    href: "https://github.com/pattynextdoor/uberfetch",
-  },
-  {
-    name: "Conclave",
-    description: "Digs through your meetings and arcanely visualizes connections between them.",
-    color: "#06B6D4",
-    Icon: BrainIcon,
-    href: "https://useconclave.com",
-  },
-  {
-    name: "Vex Dashboard",
-    description: "WebGL-powered singularity dashboard for my Openclaw agent.",
-    color: "#EC4899",
-    Icon: AudioLinesIcon,
-    href: "https://github.com/pattynextdoor/vex-dashboard",
-  },
-  {
-    name: "MeetingMind",
-    description: "Obsidian plugin that turns messy transcripts into linked notes and action items.",
-    color: "#22C55E",
-    Icon: BookTextIcon,
-    href: "https://meetingmind.me",
-  },
-  {
-    name: "Stocking Fish",
-    description: "Modern webapp for planning aquarium livestocking. My rendition of aqadvisor.",
-    color: "#14B8A6",
-    Icon: FishSymbolIcon,
-    href: "https://stocking.fish",
-  },
-  {
-    name: "LFG Bot",
-    description: "Discord bot for my FGC community. Slash commands for LFG and room threads.",
-    color: "#EF4444",
-    Icon: BotIcon,
-    href: "https://github.com/pattynextdoor/lfg-bot",
-  },
-];
-
-function ProjectRow({ item }: { item: ProjectItem }) {
-  const iconRef = useRef<AnimatedIconHandle>(null);
-  const Wrapper = item.href ? motion.a : motion.div;
-  const wrapperProps = item.href
-    ? { href: item.href, target: "_blank" as const, rel: "noopener noreferrer" }
-    : {};
-
-  return (
-    <Wrapper
-      {...wrapperProps}
-      className="flex items-start gap-3 py-3 -mx-3 px-3 rounded-md cursor-pointer"
-      variants={fadeScaleIn}
-      whileHover={rowHover}
-      onHoverStart={() => iconRef.current?.startAnimation()}
-      onHoverEnd={() => iconRef.current?.stopAnimation()}
-    >
-      <span className="flex-shrink-0 mt-[2px]" style={{ color: item.color }}>
-        <item.Icon ref={iconRef} size={18} />
-      </span>
-      <div className="flex-1 min-w-0">
-        <span className="text-sm font-medium text-primary block">
-          {item.name}
-        </span>
-        <span className="text-[13px] text-secondary mt-0.5 block">
-          {item.description}
-        </span>
-      </div>
-    </Wrapper>
-  );
-}
+import { type CSSProperties, useEffect } from "react";
+import { projects } from "@/lib/projects";
+import { setupShowcase } from "./portraits/showcase";
+import { setupGallery } from "./portraits/gallery";
+import { setupSculpture } from "./portraits/sculpture";
 
 export default function ProjectsSection() {
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    setupSculpture(signal);
+    setupShowcase(signal);
+    setupGallery(signal);
+    return () => controller.abort();
+  }, []);
   return (
-    <motion.section
-      className="py-6"
-      variants={projectsContainer}
-    >
-      <div className="w-full h-px bg-border mb-6" />
-      <h2 className="text-[13px] font-semibold uppercase tracking-[0.1em] text-tertiary mb-4">
-        Projects
-      </h2>
-      <div>
-        {projects.map((item) => (
-          <ProjectRow key={item.name} item={item} />
-        ))}
+    <section id="projects" aria-labelledby="work-title">
+      <div className="showcase">
+        <div className="sectionhead">
+          <h2 id="work-title">Projects</h2>
+          <div className="views" role="group" aria-label="Project display">
+            <button type="button" id="motion" aria-label="Pause motion" title="Pause motion">
+              <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path className="pause" d="M3 2h3v12H3zm7 0h3v12h-3z" />
+                <path className="play" d="M3 1l11 7-11 7z" />
+              </svg>
+            </button>
+            <button type="button" aria-pressed="true" id="gallery">
+              <svg viewBox="0 0 15 15" fill="currentColor" aria-hidden="true">
+                <path d="M1 1h5.5v5.5H1zm7.5 0H14v5.5H8.5zM1 8.5h5.5V14H1zm7.5 0H14V14H8.5z" />
+              </svg>
+              Gallery
+            </button>
+            <button type="button" id="index" aria-pressed="false">
+              <svg viewBox="0 0 15 15" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                <path d="M0 2h2m2 0h11M0 7.5h2m2 0h11M0 13h2m2 0h11" />
+              </svg>
+              Index
+            </button>
+          </div>
+        </div>
+        <div
+          className="progress"
+          role="progressbar"
+          aria-label="Projects scroll progress"
+          aria-valuenow={0}
+        >
+          <span></span>
+        </div>
+
+        <div className="gallery" style={{ "--paper": projects[0].paper } as CSSProperties}>
+          <svg className="defs" aria-hidden="true">
+            <symbol id="expand" viewBox="0 0 16 16">
+              <path
+                d="M1.5 6V1.5H6m4 0h4.5V6m0 4v4.5H10m-4 0H1.5V10"
+                fill="none"
+                stroke="currentColor"
+              />
+            </symbol>
+          </svg>
+
+          {projects.map(({ model, title, description, image, href, paper }, i) => (
+            <div className={i === 0 ? "project active" : "project"} key={model}>
+              <button
+                type="button"
+                className="pick"
+                style={{ "--paper": paper } as CSSProperties}
+                aria-label={"Show " + title + " portrait"}
+                aria-pressed={i === 0}
+              >
+                <img src={image} alt="" />
+                {title}
+              </button>
+              <a className="feature" href={href}>
+                <span className="title">
+                  {title}{" "}
+                  <svg className="arrow" aria-hidden="true">
+                    <use href="#out" />
+                  </svg>
+                </span>
+                <span className="desc">{description}</span>
+              </a>
+            </div>
+          ))}
+          {projects.map(({ model, title, image, alt, tag, action, shade }, i) => (
+            <div className={i === 0 ? "study current" : "study"} key={model}>
+              <button
+                className="media"
+                type="button"
+                data-model={model}
+                style={{ "--shade": shade } as CSSProperties}
+                aria-labelledby={model + "-cue"}
+              >
+                <img src={image} alt={alt} />
+                <span className="tag">{tag}</span>
+                <span className="cue" id={model + "-cue"}>
+                  {action}
+                </span>
+              </button>
+              <a
+                className="expand"
+                href={"/portraits/" + model}
+                aria-label={"Expand " + title + " portrait"}
+              >
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <use href="#expand" />
+                </svg>
+              </a>
+            </div>
+          ))}
+        </div>
       </div>
-    </motion.section>
+    </section>
   );
 }

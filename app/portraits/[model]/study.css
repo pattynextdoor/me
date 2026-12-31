@@ -1,0 +1,121 @@
+.portrait {
+  font: 12px var(--font-family-mono);
+  color: #222834;
+  display: grid;
+  place-items: center;
+  height: 100svh;
+  position: relative;
+  overflow: hidden;
+}
+.portrait button {
+  cursor: pointer;
+  display: block;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.portrait .stage {
+  position: relative;
+  width: min(100%, 94svh);
+  aspect-ratio: 1;
+}
+.portrait button:disabled {
+  cursor: auto;
+}
+.portrait button:focus-visible,
+.portrait a:focus-visible {
+  outline: 2px solid #176fbf;
+  outline-offset: 4px;
+}
+.portrait canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.portrait .shadow {
+  position: absolute;
+  left: 50%;
+  top: 92%;
+  width: var(--shadow-width);
+  height: 7%;
+  background: radial-gradient(ellipse closest-side, #272630, transparent);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  box-shadow: none;
+}
+.portrait header,
+.portrait footer {
+  position: absolute;
+  inset: clamp(16px, 4vw, 36px) clamp(16px, 4vw, 36px) auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.portrait footer {
+  top: auto;
+  bottom: clamp(16px, 4vw, 36px);
+  gap: 20px;
+}
+.portrait a,
+.portrait #card {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  pointer-events: auto;
+}
+.portrait footer span {
+  margin-right: auto;
+}
+.portrait #card {
+  padding: 12px 0;
+  margin: -12px 0;
+}
+@media (max-width: 580px) {
+  .portrait footer {
+    flex-wrap: wrap;
+  }
+  .portrait footer span {
+    width: 100%;
+  }
+}
+@media (max-height: 470px) {
+  .portrait header,
+  .portrait footer span {
+    display: none;
+  }
+  .portrait footer {
+    left: auto;
+    flex-direction: column;
+    align-items: end;
+  }
+}
+
+.portrait .stage:not(.live) canvas {
+  visibility: hidden;
+}
+.portrait .stage.live img,
+.portrait #card:disabled {
+  display: none;
+}
+.portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.portrait .stage {
+  --shadow-width: var(--shade);
+  color: inherit;
+}
+.portrait footer a {
+  text-decoration: underline;
+}
+html:has(.portrait) .pointer-dot {
+  background: #222834;
+}
+html:has(.portrait) .pointer-ring {
+  border-color: rgb(34 40 52/0.5);
+}
