@@ -880,6 +880,9 @@ html:has(.portfolio) {
     gap: 11px;
     font-size: 12px;
   }
+  :where(.portfolio) nav .arrow {
+    display: none;
+  }
   :where(.portfolio) .views {
     gap: 12px;
   }

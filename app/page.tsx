@@ -1,6 +1,7 @@
 import Header from "@/components/Header";
 import ExperienceSection from "@/components/ExperienceSection";
 import ProjectsSection from "@/components/ProjectsSection";
+import Playground from "@/components/Playground";
 import Footer from "@/components/Footer";
 import { getAllPosts } from "@/lib/posts";
 import "./portfolio.css";
@@ -27,6 +28,7 @@ export default function Home() {
       <Header showBlog={posts.length > 0} />
       <ExperienceSection />
       <ProjectsSection />
+      <Playground />
       {posts.length > 0 && (
         <section className="lower writing">
           <div className="sectionhead">

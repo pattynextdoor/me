@@ -1,0 +1,74 @@
+#playground {
+  margin-top: 65px;
+}
+#playground .sectionhead {
+  justify-content: start;
+  gap: 22px;
+  align-items: baseline;
+  padding-bottom: 14px;
+}
+#playground p {
+  color: var(--quiet);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.toys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 24px;
+  text-align: center;
+}
+.toys li {
+  width: 20%;
+}
+.toys button {
+  width: min(94%, 188px);
+  aspect-ratio: 1;
+  margin: 0 auto 8px;
+  display: block;
+  touch-action: manipulation;
+  border-radius: 8px;
+}
+.toys button:disabled {
+  cursor: default;
+}
+.toys :is(img, canvas) {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+}
+.toys h3 {
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  margin-bottom: 2px;
+}
+.toys .arrow {
+  width: .76em;
+  height: .76em;
+  margin-left: 2px;
+  color: var(--quiet);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :root:not(:has(#motion[data-paused])) .toys button:enabled {
+    transition: translate .23s cubic-bezier(.16, 1, .3, 1);
+  }
+  :root:not(:has(#motion[data-paused])) .toys button:enabled:hover {
+    translate: 0 -5px;
+  }
+}
+@media (max-width: 840px) {
+  .toys li { width: 33.333%; }
+}
+@media (max-width: 730px) {
+  #playground { margin-top: 42px; }
+  #playground .sectionhead { flex-direction: column; gap: 7px; }
+  .toys button { margin-bottom: 2px; }
+  .toys h3 { font-size: 17px; }
+  #playground .toys p { font-size: 13px; }
+}
+@media (max-width: 530px) {
+  .toys li { width: 50%; }
+}

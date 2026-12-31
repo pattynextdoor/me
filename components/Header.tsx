@@ -18,6 +18,7 @@ export default function Header({ showBlog }: { showBlog: boolean }) {
         <nav aria-label="Main">
           <a href="#experience">Experience</a>
           <a href="#projects">Projects</a>
+          <a href="#playground">Playground</a>
           {showBlog && <a href="/blog">Blog</a>}
           <a href="mailto:patricktumbucon@gmail.com">
             Email{" "}
