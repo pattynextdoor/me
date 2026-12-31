@@ -1,4 +1,4 @@
-export default function Header() {
+export default function Header({ showBlog }: { showBlog: boolean }) {
   return (
     <>
       <header>
@@ -18,7 +18,7 @@ export default function Header() {
         <nav aria-label="Main">
           <a href="#experience">Experience</a>
           <a href="#projects">Projects</a>
-          <a href="/blog">Blog</a>
+          {showBlog && <a href="/blog">Blog</a>}
           <a href="mailto:patricktumbucon@gmail.com">
             Email{" "}
             <svg className="arrow" aria-hidden="true">

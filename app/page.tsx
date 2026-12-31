@@ -12,8 +12,10 @@ const date = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
+const showBlog = false;
+
 export default function Home() {
-  const posts = getAllPosts();
+  const posts = showBlog ? getAllPosts() : [];
   return (
     <div id="top" className="portfolio">
       <svg className="defs" aria-hidden="true">
@@ -22,7 +24,7 @@ export default function Home() {
         </symbol>
       </svg>
 
-      <Header />
+      <Header showBlog={posts.length > 0} />
       <ExperienceSection />
       <ProjectsSection />
       {posts.length > 0 && (

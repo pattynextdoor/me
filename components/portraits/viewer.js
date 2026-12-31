@@ -111,12 +111,14 @@ export async function mount(canvas, model, buffer, motion, signal) {
   function tick(now) {
     const dt = last === undefined ? 0 : Math.min(now - last, 80) / 1000;
     elapsed += dt;
+    const travel = tile ? Number(tile.parentElement.style.getPropertyValue("--travel")) : 0;
+    const turn = yaw + 0.42 * travel;
     const tilt = scene.rotation;
-    if (tilt.x !== pitch || tilt.y !== yaw) {
+    if (tilt.x !== pitch || tilt.y !== turn) {
       const ease = 1 - Math.exp(-10 * dt);
       const x = tilt.x + (pitch - tilt.x) * ease;
-      const y = tilt.y + (yaw - tilt.y) * ease;
-      tilt.set(Math.abs(x - pitch) < 0.0001 ? pitch : x, Math.abs(y - yaw) < 0.0001 ? yaw : y, 0);
+      const y = tilt.y + (turn - tilt.y) * ease;
+      tilt.set(Math.abs(x - pitch) < 0.0001 ? pitch : x, Math.abs(y - turn) < 0.0001 ? turn : y, 0);
     }
     last = now;
     draw();

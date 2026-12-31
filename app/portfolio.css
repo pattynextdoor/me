@@ -512,6 +512,12 @@ html:has(.portfolio) {
   letter-spacing: 0.02em;
 }
 @media (prefers-reduced-motion: no-preference) {
+  :where(.portfolio) .media :is(img, canvas) {
+    translate: 0 calc(-0.05 * var(--height) * var(--travel, 0));
+  }
+  :where(.portfolio) .gallery[data-moving] .media :is(img, canvas) {
+    transition: translate 0.12s ease-out;
+  }
   :where(.portfolio) #projects:not(.index) .gallery::before {
     mask:
       radial-gradient(ellipse closest-side, transparent 36%, #000 65%, transparent 100%) center

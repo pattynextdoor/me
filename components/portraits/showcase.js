@@ -92,7 +92,14 @@ export function setupShowcase(signal) {
     const fraction = position / last;
     fill.style.transform = `scaleX(${fraction})`;
     progress.setAttribute("aria-valuenow", Math.round(fraction * 100));
-    select(Math.round(position));
+    const index = Math.round(position);
+    const changed = index !== active;
+    select(index);
+    // Each portrait enters at -1, faces forward at 0 and exits at 1.
+    const still = reduced.matches || motion.hasAttribute("data-paused");
+    if (!still || changed) {
+      entries[index].study.style.setProperty("--travel", still ? 0 : 2 * (position - index));
+    }
   }
   function measure() {
     if (projects.classList.contains("index")) return;
@@ -138,4 +145,6 @@ export function setupShowcase(signal) {
   });
   window.addEventListener("resize", measure, { signal });
   window.addEventListener("scroll", follow, { passive: true, signal });
+  motion.addEventListener("change", follow, { signal });
+  reduced.addEventListener("change", follow, { signal });
 }
