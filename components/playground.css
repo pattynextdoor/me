@@ -33,11 +33,32 @@
 .toys button:disabled {
   cursor: default;
 }
-.toys :is(img, canvas) {
-  width: 100%;
+.toys .toy-art {
+  display: block;
   height: 100%;
   pointer-events: none;
   user-select: none;
+}
+.toys :is(img, canvas) {
+  width: 100%;
+  height: 100%;
+  vertical-align: top;
+}
+@keyframes toy-float {
+  0%, 100% { transform: translateY(2%) rotate(-2deg); }
+  50% { transform: translateY(-2%) rotate(2deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .toys .toy-art {
+    animation: toy-float 5.8s ease-in-out infinite paused;
+  }
+  .toys li:nth-child(2) .toy-art { animation-duration: 6.4s; animation-delay: -2.5s; }
+  .toys li:nth-child(3) .toy-art { animation-duration: 5.4s; animation-delay: -4s; }
+  .toys li:nth-child(4) .toy-art { animation-duration: 6.1s; animation-delay: -1.2s; }
+  .toys li:nth-child(5) .toy-art { animation-duration: 6.8s; animation-delay: -3.6s; }
+  :root:not(:has(#motion[data-paused])) .toys [data-visible] .toy-art {
+    animation-play-state: running;
+  }
 }
 .toys h3 {
   font-size: 18px;

@@ -53,7 +53,14 @@ export default function Playground() {
       });
     }, { rootMargin: "240px" });
     observer.observe(list);
+    const visibility = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        entry.target.toggleAttribute("data-visible", entry.isIntersecting);
+      }
+    });
+    list.querySelectorAll("button").forEach((button) => visibility.observe(button));
     return () => {
+      visibility.disconnect();
       observer.disconnect();
       controller.abort();
     };
@@ -76,13 +83,15 @@ export default function Playground() {
               aria-pressed="false"
               title={action}
             >
-              <img
-                src={`/toys/${id}.webp`}
-                alt=""
-                width={320}
-                height={320}
-                loading="lazy"
-              />
+              <span className="toy-art" aria-hidden="true">
+                <img
+                  src={`/toys/${id}.webp`}
+                  alt=""
+                  width={320}
+                  height={320}
+                  loading="lazy"
+                />
+              </span>
             </button>
             <h3>
               {href ? (

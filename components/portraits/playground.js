@@ -81,9 +81,8 @@ export function setupToys(list, signal) {
       if (!toy.ctx) {
         const canvas = document.createElement("canvas");
         canvas.width = canvas.height = stage.canvas.width;
-        canvas.setAttribute("aria-hidden", "true");
         toy.ctx = canvas.getContext("2d");
-        button.append(canvas);
+        button.querySelector(".toy-art").append(canvas);
         button.querySelector("img").hidden = true;
       }
       toy.target = 1 - toy.target;
