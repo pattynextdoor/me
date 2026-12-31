@@ -6,62 +6,43 @@ export function bind(world) {
   mixer.clipAction(world.animations[0]).play();
   body.material.dispose();
   body.material = new T.ShaderMaterial({
+    vertexColors: true,
     vertexShader: `
       #include <common>
       #include <morphtarget_pars_vertex>
-      varying vec3 N,P;
-      varying vec2 cell;
+      varying vec3 surfaceNormal, opal, grain;
       void main(){
         #include <beginnormal_vertex>
         #include <morphnormal_vertex>
         #include <begin_vertex>
         #include <morphtarget_vertex>
-        N=normalMatrix*objectNormal;
-        P=(modelViewMatrix*vec4(transformed,1.)).xyz;
-        cell=uv*8.;
-        gl_Position=projectionMatrix*vec4(P,1.);
+        surfaceNormal = normalMatrix * objectNormal;
+        opal = color;
+        grain = position;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(transformed,1.);
       }`,
     fragmentShader: `
-      varying vec3 N,P;
-      varying vec2 cell;
-      float panel(float d,float width,float feather){return 1.-smoothstep(width,width+feather,abs(d));}
-      vec3 studio(vec3 r){
-        float h=r.y+.14*r.x+.11*r.z;
-        vec3 dark=vec3(.014,.015,.031);
-        vec3 c=mix(vec3(.072,.076,.112),vec3(.62,.669,.8),smoothstep(-.96,-.46,h));
-        c=mix(c,dark,smoothstep(-.51,-.155,h));
-        c=mix(c,vec3(.095,.11,.166),smoothstep(-.08,.08,h));
-        c=mix(c,vec3(.83,.84,.92),smoothstep(.065,.81,h));
-        c*=1.-.32*smoothstep(.78,1.04,h);
-        c+=vec3(.55,.48,.78)*panel(h+.46,.019,.115);
-        c+=vec3(1.48,1.53,1.7)*panel(r.x+.57-.28*r.y,.055,.045)*smoothstep(.1,.42,r.z);
-        c+=vec3(.50,.45,.66)*panel(r.x+.39-.28*r.y,.01,.024)*smoothstep(.1,.42,r.z);
-        c*=1.-.91*panel(r.x-.61+.14*r.y,.12,.18)*smoothstep(.06,.57,r.y);
-        c+=vec3(.76,.87,1.2)*panel(h-.51,.027,.036)*smoothstep(-.4,.7,r.x);
-        c+=vec3(.85,.55,.34)*panel(h+.16,.008,.019)*smoothstep(.19,.7,r.x);
-        return c;
-      }
+      varying vec3 surfaceNormal, opal, grain;
       void main(){
-        vec2 q=fract(cell)-.5;
-        vec2 fw=max(fwidth(cell),vec2(.0001));
-        vec2 gap=.5-abs(q);
-        vec2 pixels=gap/fw;
-        float nearest=min(pixels.x,pixels.y);
-        float detail=1.-smoothstep(.065,.23,max(fw.x,fw.y));
-        vec3 n=normalize(N);
-        // Bevel each engraved cell in its deformed tangent plane.
-        vec3 du=normalize(dFdx(P)*dFdy(cell.y)-dFdy(P)*dFdx(cell.y));
-        vec3 dv=normalize(dFdy(P)*dFdx(cell.x)-dFdx(P)*dFdy(cell.x));
-        float side=sign(dFdx(cell.x)*dFdy(cell.y)-dFdy(cell.x)*dFdx(cell.y));
-        vec2 bevel=sign(q)*(.025*abs(q)+.081*exp(-gap*26.))*detail;
-        n=normalize(n+side*(du*bevel.x+dv*bevel.y));
-        vec3 r=reflect(vec3(0.,0.,-1.),n);
-        vec3 c=studio(r);
-        float fresnel=pow(1.-max(0.,n.z),3.);
-        c=mix(c,vec3(.31,.29,.53),fresnel*.57);
-        float seam=1.-smoothstep(.04,.69,nearest);
-        c=mix(c,vec3(.008,.009,.019),seam*detail*.8);
-        gl_FragColor=vec4(c,1.);
+        vec3 n = normalize(surfaceNormal);
+        vec3 r = reflect(vec3(0.,0.,-1.), n);
+        float rim = pow(1.-clamp(n.z,0.,1.), 2.5);
+        float key = dot(n,normalize(vec3(-.55,.81,.38)));
+        // The mineral bands follow the surface; light shifts across them as it turns.
+        float layer = dot(grain,vec3(-1.7,2.3,.9)) + 6.*opal.g;
+        float sheen = .5 + .5*cos(layer + 4.*n.z);
+        vec3 fire = mix(vec3(.74,.53,1.),vec3(.23,.95,.91),sheen);
+        vec3 c = opal * (.48 + .53*key) + .09*fire;
+        c += .08*sheen*sheen + vec3(.09,.085,.18)*smoothstep(.28,1.,-n.y);
+        c = mix(c,vec3(.78,.9,1.),.68*rim);
+
+        // Broad softbox reflection and a narrow strip along the polished edge.
+        float window = dot(r,normalize(vec3(-.67,.69,.3)));
+        float strip = abs(r.x-.16*r.y-.63);
+        c += vec3(.9,.95,1.) * (.24*smoothstep(.72,.96,window)
+            + .72*smoothstep(.92,.97,window)
+            + .65*(1.-smoothstep(.018,.08,strip))*smoothstep(.1,.46,r.y));
+        gl_FragColor = vec4(c,1.);
         #include <colorspace_fragment>
       }`,
   });

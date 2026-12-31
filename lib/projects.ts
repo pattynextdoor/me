@@ -49,7 +49,7 @@ export const projects = [
     paper: "#424958",
     shade: 0.56,
     image: "/portraits/matter.webp",
-    alt: "Programmable silver metal folding into different shapes",
+    alt: "A polished opal cube folding into different shapes",
     tag: "PT–04",
     action: "Reshape",
     caption: "DT–04 / Programmable matter",
