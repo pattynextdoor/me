@@ -62,6 +62,15 @@
   -webkit-user-drag: none;
   pointer-events: none;
 }
+.bio-photo .halo {
+  pointer-events: none;
+  position: absolute;
+  top: -12%;
+  left: 16%;
+  width: 72%;
+  height: 24%;
+  color: var(--ink);
+}
 .bio-photo .halftone {
   opacity: 1;
   transition: opacity 0.45s ease;

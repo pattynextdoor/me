@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import Halo from "./Halo";
 import "./about.css";
 
 export default function About() {
@@ -233,6 +234,7 @@ export default function About() {
           alt="Patrick Tumbucon wearing sunglasses"
         />
         <img className="halftone" src="/about/ink.webp" width="768" height="768" alt="" />
+        <Halo />
       </button>
 
       <figure id="peek">
