@@ -1,3 +1,24 @@
+/* Official Fontshare variable faces: cabinet-grotesk@1 and satoshi@1. */
+@font-face {
+  font-family: "Cabinet Grotesk";
+  src: url("https://cdn.fontshare.com/wf/J2PZYZURCR7HNQKXCZ4VXYA3K5FFCCLT/PZSZLWHMBCE7FFGOUYDEU33FAESUMA3X/JFDL5FBAQ2WMYL3LGKSCZKAIFCS2UQ63.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Satoshi";
+  src: url("https://cdn.fontshare.com/wf/NWBQYJIM7GCZ5XWD7D26ARB3VDY55ZRT/K63EV2KZIGKLE7RANQ2U42S6SVHU5RJ7/X6XYTKIVDUW7GZTZPZNN4EUM5KH54KHF.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Ubuntu Mono";
+  src: url("https://fonts.gstatic.com/s/ubuntumono/v19/KFOjCneDtsqEr0keqCMhbCc6CsTYl4BO.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  size-adjust: 112%;
+}
+
 html:has(.portfolio) {
   scroll-padding-top: 26px;
   color-scheme: dark;
@@ -9,7 +30,9 @@ html:has(.portfolio) {
   --quiet: var(--color-secondary);
   --tertiary: var(--color-tertiary);
   --line: var(--color-border);
-  font: 16px/1.55 var(--font-family-sans);
+  --display: "Cabinet Grotesk", var(--font-family-sans);
+  --portfolio-mono: "Ubuntu Mono", var(--font-family-mono);
+  font: 465 16px/1.55 "Satoshi", var(--font-family-sans);
   max-width: 1280px;
   width: 88%;
   margin: auto;
@@ -47,7 +70,7 @@ html:has(.portfolio) {
 }
 :where(.portfolio) .mono,
 :where(.portfolio) .credit {
-  font: 12px/1.5 var(--font-family-mono);
+  font: 12px/1.5 var(--portfolio-mono);
   color: var(--quiet);
   font-variant-numeric: tabular-nums;
 }
@@ -91,14 +114,16 @@ html:has(.portfolio) {
   border-left: 1px solid var(--line);
 }
 :where(.portfolio) h1 {
+  font-family: var(--display);
   font-size: clamp(50px, 6.55vw, 94px);
-  font-weight: 520;
-  letter-spacing: -0.056em;
+  font-weight: 780;
+  letter-spacing: -0.026em;
   line-height: 1.05;
   margin-left: -0.055em;
 }
 :where(.portfolio) .intro {
   margin-top: 24px;
+  text-wrap: balance;
   max-width: 640px;
   line-height: 1.55;
   color: var(--quiet);
@@ -109,10 +134,13 @@ html:has(.portfolio) {
   border-top: 1px solid var(--line);
   padding: 24px 0 25px;
 }
+.portfolio :is(h2, h3, .pick, .index .title) {
+  font-family: var(--display);
+  font-weight: 690;
+  letter-spacing: -0.016em;
+}
 :where(.portfolio) h2 {
-  font-weight: 500;
   font-size: 26px;
-  letter-spacing: -0.045em;
   line-height: 1.2;
 }
 :where(.portfolio) .views {
@@ -165,7 +193,7 @@ html:has(.portfolio) {
 }
 :where(.portfolio) .job strong {
   font-size: 15px;
-  font-weight: 520;
+  font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--ink);
 }
@@ -266,8 +294,6 @@ html:has(.portfolio) {
   min-height: var(--row);
   text-align: left;
   font-size: clamp(25px, 2.6vw, 39px);
-  font-weight: 470;
-  letter-spacing: -0.05em;
   line-height: 1.15;
   color: var(--quiet);
 }
@@ -289,7 +315,7 @@ html:has(.portfolio) {
 }
 :where(.portfolio) .active .pick::before {
   content: counter(project, decimal-leading-zero);
-  font: 12px var(--font-family-mono);
+  font: 12px var(--portfolio-mono);
   letter-spacing: 0;
   background: linear-gradient(var(--tertiary), var(--tertiary)) right center / calc(100% - 24px) 1px
     no-repeat;
@@ -416,7 +442,7 @@ html:has(.portfolio) {
   gap: 7px;
   bottom: 18px;
   left: 20px;
-  font: 12px var(--font-family-mono);
+  font: 12px var(--portfolio-mono);
 }
 :where(.portfolio) .cue::before {
   content: "";
@@ -475,7 +501,7 @@ html:has(.portfolio) {
   position: absolute;
   left: 20px;
   top: 18px;
-  font: 12px var(--font-family-mono);
+  font: 12px var(--portfolio-mono);
   letter-spacing: 0.02em;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -581,10 +607,12 @@ html:has(.portfolio) {
   padding: 19px 0;
   font-size: 15px;
 }
-:where(.portfolio) .row strong,
-:where(.portfolio) .index .title {
+:where(.portfolio) .row strong {
   font-weight: 500;
   letter-spacing: -0.02em;
+}
+:where(.portfolio) .row strong,
+:where(.portfolio) .index .title {
   font-size: 17px;
   margin: 0;
 }
