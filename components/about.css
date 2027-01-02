@@ -11,15 +11,82 @@
   margin-top: 20px;
   color: var(--color-body);
 }
+#bio-toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  min-width: 8.4em;
+  margin-top: 13px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 520;
+  letter-spacing: -0.015em;
+}
+#bio-toggle:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+}
+#bio-toggle svg {
+  color: var(--color-body);
+  overflow: visible;
+  transition: transform 260ms cubic-bezier(.2, .85, .25, 1), color 180ms;
+}
+#bio-toggle path {
+  transform-origin: 8px 13px;
+  transition: transform 260ms cubic-bezier(.2, .85, .25, 1);
+}
+@media (hover: hover) {
+  #bio-toggle[aria-expanded="false"]:hover svg {
+    transform: translateY(4px);
+    color: var(--ink);
+  }
+  #bio-toggle[aria-expanded="false"]:hover path:first-child {
+    transform: scaleY(1.36);
+  }
+}
+#bio-toggle[aria-expanded="true"] svg {
+  transform: translateY(-5px);
+}
+#bio-toggle[aria-expanded="true"] path:first-child {
+  transform: scaleY(0);
+}
+#bio-toggle[aria-expanded="true"] path:nth-child(2) {
+  transform: rotate(-45deg) scale(.85);
+}
+#bio-toggle[aria-expanded="true"] path:last-child {
+  transform: rotate(45deg) scale(.85);
+}
+#biography {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 400ms cubic-bezier(.32, 0, .2, 1), visibility 0s 400ms;
+}
+#biography:not([inert]) {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows 440ms cubic-bezier(.22, .78, .23, 1);
+}
+#biography[inert] .bio-copy {
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 180ms, transform 300ms ease;
+}
+#about .bio-copy {
+  min-height: 0;
+  overflow: clip;
+  transition: opacity 270ms 75ms, transform 380ms cubic-bezier(.22, .78, .23, 1) 45ms;
+}
+.bio-copy p:first-child {
+  padding-top: 10px;
+}
 .bio-copy {
   max-width: 670px;
   font-size: clamp(15px, 1.1vw, 17px);
   letter-spacing: -0.01em;
   line-height: 1.6;
   color: #989dab;
-  margin-top: 21px;
-  border-top: 1px solid var(--line);
-  padding-top: 20px;
   text-wrap: pretty;
 }
 .bio-copy p + p {
@@ -136,6 +203,24 @@
   --turn: 3deg;
 }
 
+@media (min-width: 731px) {
+  #about {
+    position: relative;
+  }
+  #about .bio-photo {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 31%;
+    transform-origin: bottom right;
+    transform: scale(.8);
+    transition: transform 305ms cubic-bezier(.25, .7, .24, 1);
+  }
+  #about:has(#bio-toggle[aria-expanded="true"]) .bio-photo {
+    transform: scale(1);
+    transition: transform 415ms cubic-bezier(.25, .7, .24, 1) 65ms;
+  }
+}
 @media (max-width: 1020px) {
   #about {
     grid-template-columns: minmax(0, 1fr) 32%;
@@ -158,9 +243,10 @@
   #about .intro {
     margin-top: 22px;
   }
+  .bio-copy p:first-child {
+    padding-top: 8px;
+  }
   .bio-copy {
-    margin-top: 16px;
-    padding-top: 16px;
     font-size: 15px;
     line-height: 1.55;
   }
@@ -182,7 +268,7 @@
   }
 }
 :root:has(#motion[data-paused]) #about * {
-  transition: none;
+  transition: none !important;
 }
 :root:has(#motion[data-paused]) #peek.open :is(img, video) {
   transform: none;

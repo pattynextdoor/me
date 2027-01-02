@@ -9,14 +9,28 @@ export default function Halo() {
     if (!ctx) return;
 
     const motion = document.querySelector("#motion")!;
+    const disclosure = document.querySelector("#bio-toggle")!;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const tau = Math.PI * 2;
     let time = 0;
+    let orbit = 0;
+    let pulseStart = -Infinity;
+    let initialPulse = 0;
+    let pulse = 0;
+    let initialBoost = 0;
+    let boost = 0;
     let visible = false;
     let frame = 0;
     let previous = 0;
     let columns = 0;
     let rows = 0;
+
+    function energize() {
+      if (!frame) return;
+      initialPulse = pulse;
+      initialBoost = boost;
+      pulseStart = performance.now();
+    }
 
     function draw() {
       if (!ctx || !columns) return;
@@ -25,13 +39,13 @@ export default function Halo() {
       const roll = -0.095 + 0.04 * Math.sin(time * 0.46);
       const dot = 82 / columns;
       for (let i = 0; i < columns; i++) {
-        const angle = tau * i / columns + time * 0.43;
+        const angle = tau * i / columns + orbit * 0.43;
         const x = Math.cos(angle);
         const z = Math.sin(angle);
-        const twist = 2 * angle - time * 1.32;
+        const twist = 2 * angle - orbit * 1.32;
         for (let j = 0; j < rows; j++) {
           const section = tau * j / rows + twist;
-          const radius = 88 + 6.2 * Math.cos(section);
+          const radius = 88 + 12 * pulse + 6.2 * Math.cos(section);
           const y = 6.2 * Math.sin(section);
           const light = 0.5 + 0.32 * z + 0.18 * Math.cos(section + 0.8);
           ctx.globalAlpha = 0.22 + 0.78 * light;
@@ -42,9 +56,21 @@ export default function Halo() {
       }
     }
 
+    function envelope(ms: number, from: number, rise: number, release: number, end: number) {
+      if (ms >= end) return 0;
+      if (ms < rise) return 1 - (1 - from) * (1 - ms / rise) ** 2;
+      if (ms < release) return 1;
+      return (1 + Math.cos(Math.PI * (ms - release) / (end - release))) / 2;
+    }
+
     function tick(now: number) {
       if (now - previous >= 32) {
-        if (previous) time += Math.min(0.08, (now - previous) / 1000);
+        const dt = previous ? Math.min(0.08, (now - previous) / 1000) : 0;
+        const elapsed = Math.max(0, now - pulseStart);
+        pulse = envelope(elapsed, initialPulse, 150, 150, 480);
+        boost = envelope(elapsed, initialBoost, 400, 600, 1300);
+        time += dt;
+        orbit += dt * (1 + 5 * boost);
         previous = now;
         draw();
       }
@@ -53,7 +79,14 @@ export default function Halo() {
 
     function sync() {
       cancelAnimationFrame(frame);
+      frame = 0;
       previous = 0;
+      pulseStart = -Infinity;
+      boost = 0;
+      if (pulse) {
+        pulse = 0;
+        draw();
+      }
       if (visible && !document.hidden && !reduced.matches && !motion.hasAttribute("data-paused")) {
         frame = requestAnimationFrame(tick);
       }
@@ -76,6 +109,7 @@ export default function Halo() {
     });
     resize.observe(canvas);
     visibility.observe(canvas);
+    disclosure.addEventListener("click", energize);
     motion.addEventListener("change", sync);
     reduced.addEventListener("change", sync);
     document.addEventListener("visibilitychange", sync);
@@ -83,6 +117,7 @@ export default function Halo() {
       cancelAnimationFrame(frame);
       resize.disconnect();
       visibility.disconnect();
+      disclosure.removeEventListener("click", energize);
       motion.removeEventListener("change", sync);
       reduced.removeEventListener("change", sync);
       document.removeEventListener("visibilitychange", sync);

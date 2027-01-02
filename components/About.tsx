@@ -5,6 +5,7 @@ import "./about.css";
 
 export default function About() {
   const [color, setColor] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
@@ -143,7 +144,23 @@ export default function About() {
           Systems-minded engineer with an eye for design. I enjoy thematic flair, delightful QoL
           moments, and knowing when to push an idea in a bold direction.
         </p>
-        <div className="bio-copy">
+        <button
+          id="bio-toggle"
+          type="button"
+          aria-expanded={expanded}
+          aria-controls="biography"
+          onClick={() => setExpanded((open) => !open)}
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"
+            fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+            <path d="M8 2v11" />
+            <path d="M8 13 3 8" />
+            <path d="M8 13l5-5" />
+          </svg>
+          {expanded ? "Show less" : "More about me"}
+        </button>
+        <div id="biography" inert={!expanded}>
+          <div className="bio-copy">
           <p>
             I was born in the Philippines and grew up in Los Angeles County. I studied computer
             engineering at UC Riverside and now live in Seattle.
@@ -219,6 +236,7 @@ export default function About() {
               .
             </span>
           </p>
+          </div>
         </div>
       </article>
       <button
