@@ -17,7 +17,7 @@ export default function ExperienceSection() {
             <strong>Microsoft Azure</strong> Software Engineer II
           </span>
           <span className="credit">2021 – 2025</span>
-          <p>I led the design of access controls for AI agents in Microsoft Entra ID.</p>
+          <p>I led the implementation of access controls for AI agents in Microsoft Entra ID</p>
         </a>
         <a href="https://amazon.com/">
           <img src="/logos/amazon.svg" alt="" width="20" height="20" />
